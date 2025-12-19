@@ -1,0 +1,2274 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aplicabilidad de Llantas</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #DC143C;
+            --secondary: #1a1a2e;
+            --dark: #0f0f23;
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: var(--dark);
+            color: #fff;
+            min-height: 100vh;
+        }
+        
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 280px;
+            height: 100vh;
+            background: var(--secondary);
+            padding: 20px;
+            border-right: 1px solid rgba(220,20,60,0.2);
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 20px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            margin-bottom: 30px;
+        }
+        
+        .logo i { font-size: 2.5rem; color: var(--primary); }
+        .logo h1 {
+            font-size: 1.5rem;
+            background: linear-gradient(135deg, #DC143C, #FF4444);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .nav-menu { list-style: none; }
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px 20px;
+            color: #aaa;
+            text-decoration: none;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            margin-bottom: 5px;
+        }
+        .nav-link:hover, .nav-link.active {
+            background: rgba(220,20,60,0.15);
+            color: var(--primary);
+        }
+        
+        .main-content {
+            margin-left: 280px;
+            padding: 30px;
+        }
+        
+        .header {
+            margin-bottom: 30px;
+        }
+        
+        .header h2 { font-size: 1.8rem; }
+        
+        .table-container {
+            background: var(--secondary);
+            border-radius: 16px;
+            padding: 25px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        
+        th {
+            color: #888;
+            font-weight: 500;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+        }
+        
+        tr:hover { background: rgba(220,20,60,0.05); }
+        
+        .pill {
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            background: rgba(220,20,60,0.15);
+            color: #fff;
+            display: inline-block;
+        }
+        
+        .search-bar {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: rgba(255,255,255,0.03);
+            border-radius: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .search-bar input {
+            flex: 1;
+            min-width: 250px;
+            padding: 10px 15px;
+            background: #fff;
+            color: #000;
+            border: 1px solid rgba(220,20,60,0.3);
+            border-radius: 6px;
+            font-size: 0.9rem;
+        }
+        
+        .search-bar input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+        
+        .filter-select {
+            padding: 10px 15px;
+            background: #fff;
+            color: #000;
+            border: 1px solid rgba(220,20,60,0.3);
+            border-radius: 6px;
+            font-size: 0.9rem;
+            min-width: 200px;
+            cursor: pointer;
+        }
+        
+        .filter-select:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+        
+        .result-counter {
+            background: rgba(220,20,60,0.2);
+            padding: 10px 20px;
+            border-radius: 8px;
+            border-left: 3px solid var(--primary);
+            font-weight: 600;
+            color: var(--primary);
+        }
+        
+        .sortable-header {
+            cursor: pointer;
+            user-select: none;
+            position: relative;
+            padding-right: 20px;
+        }
+        
+        .sortable-header:hover {
+            background: rgba(220,20,60,0.1);
+        }
+        
+        .sortable-header::after {
+            content: '⇅';
+            position: absolute;
+            right: 5px;
+            color: #888;
+            font-size: 0.8rem;
+        }
+        
+        .sortable-header.sort-asc::after {
+            content: '↑';
+            color: var(--primary);
+        }
+        
+        .sortable-header.sort-desc::after {
+            content: '↓';
+            color: var(--primary);
+        }
+        
+        .btn-clear {
+            padding: 10px 20px;
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .btn-clear:hover {
+            background: #ff5500;
+            transform: translateY(-2px);
+        }
+        
+        .btn-add {
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #00C853, #00E676);
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn-add:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,200,83,0.3);
+        }
+        
+        .btn-edit {
+            padding: 6px 12px;
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.3s;
+        }
+        
+        .btn-edit:hover {
+            background: #ff5500;
+        }
+        
+        .btn-delete {
+            padding: 6px 12px;
+            background: rgba(255,23,68,0.8);
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.3s;
+        }
+        
+        .btn-delete:hover {
+            background: #FF1744;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.8);
+            overflow-y: auto;
+        }
+        
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .modal-content {
+            background: linear-gradient(135deg, #1e1e2e 0%, #2a2a3e 100%);
+            border-radius: 16px;
+            padding: 30px;
+            max-width: 900px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+            border: 2px solid var(--primary);
+            box-shadow: 0 10px 40px rgba(0,0,0,0.7);
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(220,20,60,0.3);
+        }
+        
+        .modal-header h3 {
+            color: var(--primary);
+            font-size: 1.5rem;
+        }
+        
+        .close-modal {
+            background: none;
+            border: none;
+            color: #aaa;
+            font-size: 2rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .close-modal:hover {
+            color: var(--primary);
+            transform: rotate(90deg);
+        }
+        
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+        
+        .form-group label {
+            color: #fff;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+        
+        .form-group input,
+        .form-group select {
+            padding: 10px 12px;
+            background: rgba(255,255,255,0.15);
+            border: 1px solid rgba(255,255,255,0.3);
+            border-radius: 8px;
+            color: #fff;
+            font-size: 0.9rem;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: rgba(255,255,255,0.2);
+            box-shadow: 0 0 0 3px rgba(220,20,60,0.2);
+        }
+        
+        .form-group input::placeholder {
+            color: rgba(255,255,255,0.6);
+        }
+        
+        .form-group select option {
+            background: #2a2a3e;
+            color: #fff;
+            padding: 10px;
+        }
+        
+        .form-group select option:hover {
+            background: var(--primary);
+            color: #fff;
+        }
+        
+        .form-group select option:checked {
+            background: var(--primary);
+            color: #fff;
+        }
+        
+        .form-group input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            accent-color: var(--primary);
+        }
+        
+        .form-group input[type="checkbox"]:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .form-group small {
+            color: #888;
+            font-size: 0.8rem;
+            margin-top: 5px;
+            display: block;
+            line-height: 1.4;
+        }
+        
+        .form-group select:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            background: rgba(255,255,255,0.05);
+        }
+        
+        .form-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .btn-save {
+            padding: 12px 30px;
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .btn-save:hover {
+            background: #ff5500;
+            transform: translateY(-2px);
+        }
+        
+        .btn-cancel {
+            padding: 12px 30px;
+            background: rgba(255,255,255,0.1);
+            color: #fff;
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .btn-cancel:hover {
+            background: rgba(255,255,255,0.2);
+        }
+        
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .section-header h3 {
+            color: var(--primary);
+            font-size: 1.3rem;
+        }
+        
+        /* Estilos para pestañas */
+        .tabs-container {
+            display: flex;
+            gap: 10px;
+            border-bottom: 2px solid rgba(255,77,0,0.3);
+            margin-bottom: 30px;
+        }
+        
+        .tab-button {
+            padding: 12px 24px;
+            background: transparent;
+            border: none;
+            border-bottom: 3px solid transparent;
+            color: #aaa;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .tab-button:hover {
+            color: var(--primary);
+            background: rgba(220,20,60,0.1);
+        }
+        
+        .tab-button.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+            background: rgba(220,20,60,0.1);
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .fila-moto-clickable {
+            transition: all 0.2s;
+        }
+        
+        .fila-moto-clickable:hover {
+            background: rgba(255,77,0,0.15) !important;
+            transform: translateX(5px);
+        }
+        
+        #preview-foto img {
+            max-width: 200px;
+            max-height: 200px;
+            border-radius: 8px;
+            border: 2px solid var(--primary);
+        }
+        
+        /* Modal para ver foto en tamaño completo */
+        #modalFoto {
+            display: none;
+            position: fixed;
+            z-index: 10000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.9);
+            justify-content: center;
+            align-items: center;
+        }
+        
+        #modalFoto.active {
+            display: flex;
+        }
+        
+        #modalFoto .modal-content-foto {
+            position: relative;
+            max-width: 90%;
+            max-height: 90%;
+            background: transparent;
+        }
+        
+        #modalFoto .modal-content-foto img {
+            max-width: 100%;
+            max-height: 90vh;
+            object-fit: contain;
+            border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+        }
+        
+        #modalFoto .cerrar-foto {
+            position: absolute;
+            top: -40px;
+            right: 0;
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.3s;
+        }
+        
+        #modalFoto .cerrar-foto:hover {
+            background: #ff6b33;
+        }
+    </style>
+</head>
+<body>
+    <nav class="sidebar">
+        <div class="logo">
+            <i class="fas fa-tire"></i>
+            <h1>EXTREME MAX</h1>
+        </div>
+        <ul class="nav-menu">
+            <li><a href="/" class="nav-link"><i class="fas fa-chart-pie"></i><span>Dashboard</span></a></li>
+            <li><a href="/catalogo/extreme" class="nav-link"><i class="fas fa-box"></i><span>Mi Catálogo</span></a></li>
+            <li><a href="/catalogo/timsun" class="nav-link"><i class="fas fa-store"></i><span>Competencia</span></a></li>
+            <li><a href="/analizador" class="nav-link"><i class="fas fa-chart-line"></i><span>Analizador</span></a></li>
+            <li><a href="/recomendaciones" class="nav-link"><i class="fas fa-lightbulb"></i><span>Recomendaciones</span></a></li>
+            <li><a href="/motos" class="nav-link active"><i class="fas fa-motorcycle"></i><span>Motos</span></a></li>
+            <li><a href="/cargar" class="nav-link"><i class="fas fa-upload"></i><span>Cargar Datos</span></a></li>
+            <li><a href="/fotos" class="nav-link"><i class="fas fa-images"></i><span>Gestionar Fotos</span></a></li>
+        </ul>
+    </nav>
+    
+    <main class="main-content">
+        <div class="header">
+            <h2><i class="fas fa-motorcycle"></i> Motos</h2>
+        </div>
+        
+        <!-- Pestañas de navegación -->
+        <div class="tabs-container">
+            <button class="tab-button active" onclick="mostrarTab('matriculacion')">
+                <i class="fas fa-list"></i> Motos Matriculadas
+            </button>
+            <button class="tab-button" onclick="mostrarTab('aplicabilidad')">
+                <i class="fas fa-cog"></i> Aplicabilidad de Llantas por Modelo
+            </button>
+        </div>
+        
+        <!-- Tab: Motos Matriculadas -->
+        <div id="tab-matriculacion" class="tab-content active">
+            <!-- Contador de resultados -->
+            <div class="result-counter" style="margin-bottom: 20px;">
+                <i class="fas fa-list"></i> 
+                Mostrando <span id="totalRegistros">{{ motos|length }}</span> de <span id="totalRegistrosTotal">{{ motos|length }}</span> registros
+            </div>
+            
+            <!-- Barra de búsqueda y filtros -->
+            <div class="search-bar">
+                <input type="text" id="busqueda" placeholder="🔍 Buscar modelo, marca, cilindraje..." onkeyup="filtrarTabla()">
+                <select id="filtro-subsegmento" class="filter-select" onchange="filtrarTabla()">
+                    <option value="">Todos los Subsegmentos</option>
+                    {% for sub in subsegmentos %}
+                    <option value="{{ sub.subsegmento }}">{{ sub.subsegmento }}</option>
+                    {% endfor %}
+                </select>
+                <button class="btn-clear" onclick="limpiarBusqueda()">
+                    <i class="fas fa-times"></i> Limpiar
+                </button>
+            </div>
+            
+            <!-- Tabla de Matriculación -->
+            <div class="table-container">
+            <table id="tablaMotos">
+                <thead>
+                    <tr>
+                        <th class="sortable-header" onclick="ordenarPor('modelo')" data-col="modelo">Modelo</th>
+                        <th class="sortable-header" onclick="ordenarPor('marca')" data-col="marca">Marca Modelo</th>
+                        <th class="sortable-header" onclick="ordenarPor('cilindraje')" data-col="cilindraje">Cilindraje</th>
+                        <th class="sortable-header" onclick="ordenarPor('subsegmento')" data-col="subsegmento">Subsegmento</th>
+                        <th class="sortable-header" onclick="ordenarPor('total')" data-col="total">Total General</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if motos %}
+                        {% for m in motos %}
+                        <tr class="fila-moto-clickable" 
+                            data-id="{{ m.id }}"
+                            data-modelo="{{ (m.modelo or '')|lower }}" 
+                            data-marca="{{ (m.marca_modelo or '')|lower }}" 
+                            data-cilindraje="{{ m.cilindraje or '' }}" 
+                            data-subsegmento="{{ (m.subsegmento or '')|lower }}" 
+                            data-total="{{ m.total_matriculaciones or 0 }}"
+                            data-marca-modelo="{{ m.marca_modelo or '' }}"
+                            data-modelo-texto="{{ m.modelo or '' }}"
+                            data-cilindraje-val="{{ m.cilindraje or '' }}"
+                            data-subsegmento-texto="{{ m.subsegmento or '' }}"
+                            data-foto-url="{{ m.foto or '' }}"
+                            onclick="abrirAplicabilidadDesdeMoto(this)"
+                            style="cursor: pointer;">
+                            <td>
+                                {% if m.foto %}
+                                <img src="{{ m.foto }}" alt="{{ m.modelo }}" style="width: 40px; height: 40px; object-fit: cover; border-radius: 6px; margin-right: 10px; vertical-align: middle;">
+                                {% endif %}
+                                <strong>{{ m.modelo or '-' }}</strong>
+                            </td>
+                            <td>{{ m.marca_modelo or '-' }}</td>
+                            <td>{{ m.cilindraje or '-' }}</td>
+                            <td>{{ m.subsegmento or '-' }}</td>
+                            <td style="color: var(--primary); font-weight: 600;">{{ "{:,}".format(m.total_matriculaciones or 0) }}</td>
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="5" style="text-align: center; color: #888; padding: 40px;">
+                                <i class="fas fa-inbox" style="font-size: 2rem; opacity: 0.3; margin-bottom: 10px; display: block;"></i>
+                                No hay datos de matriculación. Sube un archivo Excel desde la sección "Cargar Datos".
+                            </td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+            </div>
+        </div>
+        
+        <!-- Tab: Aplicabilidad de Llantas por Modelo -->
+        <div id="tab-aplicabilidad" class="tab-content">
+            <div class="table-container" id="aplicabilidades">
+            <div class="section-header">
+                <h3><i class="fas fa-cog"></i> Aplicabilidad de Llantas por Modelo</h3>
+                <div style="display: flex; gap: 10px;">
+                    <button class="btn-add" onclick="descargarAplicabilidadesExcel()" style="background: rgba(0,255,0,0.2); border-color: #0f0;">
+                        <i class="fas fa-file-excel"></i> Descargar Excel
+                    </button>
+                    <button class="btn-add" onclick="abrirModalAplicabilidad()">
+                        <i class="fas fa-plus"></i> Nueva Aplicabilidad
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Búsqueda de aplicabilidades -->
+            <div class="search-bar" style="margin-bottom: 20px;">
+                <input type="text" id="busqueda-aplicabilidad" placeholder="🔍 Buscar marca, modelo, medida..." onkeyup="filtrarAplicabilidad()">
+                <button class="btn-clear" onclick="limpiarBusquedaAplicabilidad()">
+                    <i class="fas fa-times"></i> Limpiar
+                </button>
+            </div>
+            
+            <div class="result-counter" style="margin-bottom: 15px;">
+                <i class="fas fa-list"></i> 
+                Mostrando <span id="totalAplicabilidades">
+                    {% set total = 0 %}
+                    {% for grupo in aplicabilidad_grupos.values() %}
+                        {% set total = total + grupo['items']|length %}
+                    {% endfor %}
+                    {{ total }}
+                </span> de <span id="totalAplicabilidadesTotal">
+                    {% set total = 0 %}
+                    {% for grupo in aplicabilidad_grupos.values() %}
+                        {% set total = total + grupo['items']|length %}
+                    {% endfor %}
+                    {{ total }}
+                </span> registros
+            </div>
+            
+            {% if aplicabilidad_grupos %}
+            <div id="listaAplicabilidades">
+                {% for clave, grupo in aplicabilidad_grupos.items() %}
+                    {% set marca_veh = grupo.marca_vehiculo %}
+                    {% set modelo_veh = grupo.modelo_vehiculo %}
+                    <div class="grupo-aplicabilidad" 
+                         data-marca="{{ marca_veh|lower }}"
+                         data-modelo="{{ modelo_veh|lower }}"
+                         style="background: rgba(255,255,255,0.03); border-radius: 12px; padding: 20px; margin-bottom: 20px; border-left: 4px solid var(--primary);">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                            <div style="display: flex; align-items: center; gap: 15px;">
+                                {% if grupo.get('foto') or grupo.foto %}
+                                <img src="{{ grupo.get('foto') or grupo.foto }}" alt="{{ modelo_veh }}" 
+                                     onclick="abrirModalFoto('{{ grupo.get("foto") or grupo.foto }}')"
+                                     style="width: 60px; height: 60px; object-fit: cover; border-radius: 8px; border: 2px solid var(--primary); cursor: pointer; transition: transform 0.2s;" 
+                                     onmouseover="this.style.transform='scale(1.1)'" 
+                                     onmouseout="this.style.transform='scale(1)'"
+                                     onerror="this.style.display='none'; console.log('Error cargando foto: {{ grupo.get("foto") or grupo.foto }}');">
+                                {% endif %}
+                                <div>
+                                    <h4 style="color: var(--primary); margin: 0; font-size: 1.1rem;">
+                                        <i class="fas fa-motorcycle"></i> {{ marca_veh }} - {{ modelo_veh }}
+                                    </h4>
+                                    <small style="color: #888;">
+                                        {% if grupo['items'][0].tipo_vehiculo %}{{ grupo['items'][0].tipo_vehiculo }}{% endif %}
+                                        {% if grupo['items'][0].tipo_neumatico %} | {{ grupo['items'][0].tipo_neumatico }}{% endif %}
+                                    </small>
+                                </div>
+                            </div>
+                            <div style="display: flex; gap: 10px;">
+                                <button class="btn-add" onclick="verComparacionPorMedida('{{ marca_veh }}', '{{ modelo_veh }}')" style="padding: 8px 15px; font-size: 0.85rem; background: rgba(0,255,255,0.2); border-color: #0ff;">
+                                    <i class="fas fa-balance-scale"></i> Comparar por Medida
+                                </button>
+                                <button class="btn-add" onclick="abrirAplicabilidadDesdeMoto(null, '{{ marca_veh }}', '{{ modelo_veh }}', null, '', '')" style="padding: 8px 15px; font-size: 0.85rem;">
+                                    <i class="fas fa-plus"></i> Agregar Llanta
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="lista-llantas" style="display: grid; gap: 10px;">
+                            {% for a in grupo['items'] %}
+                            <div class="item-llanta" 
+                                 data-aplicabilidad-id="{{ a.id }}"
+                                 data-marca="{{ (a.marca_llanta or '')|lower }}"
+                                 data-modelo="{{ (a.modelo_llanta or '')|lower }}"
+                                 data-medida="{{ (a.medida or '')|lower }}"
+                                 style="background: rgba(255,255,255,0.05); padding: 15px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+                                <div style="flex: 1; min-width: 200px;">
+                                    <div style="display: flex; gap: 15px; flex-wrap: wrap; align-items: center;">
+                                        <div>
+                                            <strong style="color: var(--primary);">{{ a.marca_llanta or '-' }}</strong>
+                                            <div style="color: #aaa; font-size: 0.9rem;">{{ a.modelo_llanta or '-' }}</div>
+                                        </div>
+                                        <div style="border-left: 1px solid rgba(255,255,255,0.1); padding-left: 15px;">
+                                            <div style="font-weight: 600; color: #fff;">
+                                                {{ a.medida or '-' }}
+                                                {% if a.medida_alternativa %}
+                                                <span style="color: #888; font-weight: normal; font-size: 0.9em;">
+                                                    (equivale a {{ a.medida_alternativa }})
+                                                </span>
+                                                {% endif %}
+                                            </div>
+                                            <div style="color: #888; font-size: 0.85rem;">Rin: {{ a.rin or '-' }}</div>
+                                        </div>
+                                        <div style="border-left: 1px solid rgba(255,255,255,0.1); padding-left: 15px; display: flex; gap: 10px; flex-wrap: wrap;">
+                                            {% if a.li %}<span style="background: rgba(220,20,60,0.2); padding: 4px 8px; border-radius: 4px; font-size: 0.8rem;">LI: {{ a.li }}</span>{% endif %}
+                                            {% if a.iv %}<span style="background: rgba(220,20,60,0.2); padding: 4px 8px; border-radius: 4px; font-size: 0.8rem;">IV: {{ a.iv }}</span>{% endif %}
+                                            {% if a.tt %}<span style="background: rgba(220,20,60,0.2); padding: 4px 8px; border-radius: 4px; font-size: 0.8rem;">{{ a.tt }}</span>{% endif %}
+                                        </div>
+                                        <div style="border-left: 1px solid rgba(255,255,255,0.1); padding-left: 15px;">
+                                            <div style="color: #888; font-size: 0.85rem;">{{ a.posicion or '-' }}</div>
+                                            {% if a.nombre %}<div style="color: #aaa; font-size: 0.8rem;">{{ a.nombre }}</div>{% endif %}
+                                        </div>
+                                        {% if a.estado %}
+                                        <div style="border-left: 1px solid rgba(255,255,255,0.1); padding-left: 15px;">
+                                            <span style="background: {% if a.estado == 'VERIFICADO' %}rgba(0,255,0,0.2){% else %}rgba(255,255,0,0.2){% endif %}; padding: 4px 8px; border-radius: 4px; font-size: 0.8rem; color: {% if a.estado == 'VERIFICADO' %}#0f0{% else %}#ff0{% endif %};">
+                                                {{ a.estado }}
+                                            </span>
+                                        </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                <div style="display: flex; gap: 8px;">
+                                    <button class="btn-edit" onclick="editarAplicabilidad({{ a.id }})" title="Editar" style="padding: 8px 12px;">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button class="btn-delete" onclick="eliminarAplicabilidad({{ a.id }})" title="Eliminar" style="padding: 8px 12px;" data-aplicabilidad-id="{{ a.id }}">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div style="text-align: center; color: #888; padding: 40px;">
+                <i class="fas fa-inbox" style="font-size: 2rem; opacity: 0.3; margin-bottom: 10px; display: block;"></i>
+                No hay aplicabilidades registradas. Haz clic en "Nueva Aplicabilidad" para agregar una.
+            </div>
+            {% endif %}
+            </div>
+        </div>
+        
+        <!-- Modal para Agregar/Editar Aplicabilidad -->
+        <!-- Modal para ver foto en tamaño completo -->
+        <div id="modalFoto" class="modal">
+            <div class="modal-content-foto">
+                <button class="cerrar-foto" onclick="cerrarModalFoto()" title="Cerrar">
+                    <i class="fas fa-times"></i>
+                </button>
+                <img id="imgFotoGrande" src="" alt="Foto de la moto">
+            </div>
+        </div>
+        
+        <div id="modalAplicabilidad" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 id="modalTitulo"><i class="fas fa-plus"></i> Nueva Aplicabilidad</h3>
+                    <button class="close-modal" onclick="cerrarModalAplicabilidad()">&times;</button>
+                </div>
+                <form id="formAplicabilidad" onsubmit="guardarAplicabilidad(event)">
+                    <input type="hidden" id="aplicabilidad-id" name="id">
+                    <div class="form-group full-width" style="margin-bottom: 20px; padding: 15px; background: rgba(220,20,60,0.15); border-radius: 8px; border-left: 3px solid var(--primary);">
+                        <label style="color: var(--primary); font-weight: 600; margin-bottom: 10px;">
+                            <i class="fas fa-motorcycle"></i> Modelo Seleccionado
+                        </label>
+                        <div id="modelo-seleccionado-info" style="padding: 10px; background: rgba(255,255,255,0.05); border-radius: 6px;">
+                            <strong id="modelo-seleccionado-texto">Haz clic en una fila de "Motos Matriculadas" para seleccionar un modelo</strong>
+                        </div>
+                    </div>
+                    <div class="form-group full-width" style="margin-bottom: 20px;">
+                        <label style="color: var(--primary); font-weight: 600; margin-bottom: 10px;">
+                            <i class="fas fa-image"></i> Foto de la Moto
+                        </label>
+                        <input type="file" id="foto-moto" name="foto_moto" accept="image/*" style="width: 100%; padding: 10px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); border-radius: 8px; color: #fff; font-size: 0.9rem;">
+                        <div id="preview-foto" style="margin-top: 10px; display: none;">
+                            <img id="preview-img" src="" alt="Preview" style="max-width: 200px; max-height: 200px; border-radius: 8px; border: 2px solid var(--primary);">
+                            <button type="button" onclick="eliminarFotoPreview()" style="margin-top: 10px; padding: 8px 15px; background: #ff4444; color: #fff; border: none; border-radius: 6px; cursor: pointer;">
+                                <i class="fas fa-trash"></i> Eliminar Foto
+                            </button>
+                        </div>
+                        <input type="hidden" id="moto-id-foto" name="moto_id">
+                    </div>
+                    <!-- Campos ocultos para guardar marca y modelo del vehículo -->
+                    <input type="hidden" id="marca_vehiculo" name="marca_vehiculo">
+                    <input type="hidden" id="modelo_vehiculo" name="modelo_vehiculo">
+                    <input type="hidden" id="aplicabilidad-id" name="id">
+                    <input type="hidden" id="aplicabilidad-id-delantera" name="id_delantera">
+                    <input type="hidden" id="aplicabilidad-id-trasera" name="id_trasera">
+                    <div class="form-group">
+                        <label>Tipo Vehículo</label>
+                        <select id="tipo_vehiculo" name="tipo_vehiculo">
+                            <option value="">Seleccionar...</option>
+                            <option value="URBANA">URBANA</option>
+                            <option value="DEPORTIVA">DEPORTIVA</option>
+                            <option value="NAKED">NAKED</option>
+                            <option value="SCOOTER">SCOOTER</option>
+                            <option value="ADVENTURE">ADVENTURE</option>
+                            <option value="CROSS">CROSS</option>
+                            <option value="UTILITARIA">UTILITARIA</option>
+                        </select>
+                    </div>
+                    
+                    <!-- Formulario Llanta DELANTERA -->
+                    <div class="form-section" style="background: rgba(220,20,60,0.15); border-left: 4px solid var(--primary); padding: 20px; border-radius: 8px; margin: 20px 0;">
+                        <h4 style="color: var(--primary); margin-bottom: 15px; display: flex; align-items: center; gap: 10px;">
+                            <i class="fas fa-circle" style="font-size: 0.7rem;"></i> LLANTA DELANTERA
+                        </h4>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>Tipo Neumático (puedes seleccionar múltiples)</label>
+                                <div style="display: flex; gap: 15px; flex-wrap: wrap; margin-top: 8px;">
+                                    <label style="display: flex; align-items: center; gap: 5px; cursor: pointer; padding: 8px 12px; background: rgba(255,255,255,0.05); border-radius: 6px; border: 1px solid rgba(255,255,255,0.1);">
+                                        <input type="checkbox" class="tipo-neumatico-checkbox" data-posicion="delantera" value="ASFALTO" style="cursor: pointer;">
+                                        <span>ASFALTO</span>
+                                    </label>
+                                    <label style="display: flex; align-items: center; gap: 5px; cursor: pointer; padding: 8px 12px; background: rgba(255,255,255,0.05); border-radius: 6px; border: 1px solid rgba(255,255,255,0.1);">
+                                        <input type="checkbox" class="tipo-neumatico-checkbox" data-posicion="delantera" value="DOBLE PROPOSITO" style="cursor: pointer;">
+                                        <span>DOBLE PROPOSITO</span>
+                                    </label>
+                                    <label style="display: flex; align-items: center; gap: 5px; cursor: pointer; padding: 8px 12px; background: rgba(255,255,255,0.05); border-radius: 6px; border: 1px solid rgba(255,255,255,0.1);">
+                                        <input type="checkbox" class="tipo-neumatico-checkbox" data-posicion="delantera" value="CROSS" style="cursor: pointer;">
+                                        <span>CROSS</span>
+                                    </label>
+                                </div>
+                                <input type="hidden" id="tipo_neumatico_delantera" name="tipo_neumatico_delantera">
+                            </div>
+                            <div class="form-group">
+                                <label>Marca Llanta</label>
+                                <input type="text" id="marca_llanta_delantera" name="marca_llanta_delantera">
+                            </div>
+                            <div class="form-group">
+                                <label>Modelo Llanta (Labrado)</label>
+                                <input type="text" id="modelo_llanta_delantera" name="modelo_llanta_delantera">
+                            </div>
+                            <div class="form-group">
+                                <label>Medida Principal <i class="fas fa-info-circle" title="Puedes ingresar en formato métrico (120/70-17) o imperial (2.75-18)" style="color: #888; font-size: 0.8rem; cursor: help;"></i></label>
+                                <input type="text" id="medida_delantera" name="medida_delantera" placeholder="Ej: 2.75-18 o 120/70-17" onblur="convertirMedida('delantera')">
+                            </div>
+                            <div class="form-group">
+                                <label>Medida Alternativa (Opcional) <i class="fas fa-info-circle" title="Medida equivalente en el otro formato. Ej: Si ingresaste 2.75-18, aquí puedes poner 90/90-18" style="color: #888; font-size: 0.8rem; cursor: help;"></i></label>
+                                <input type="text" id="medida_alt_delantera" name="medida_alt_delantera" placeholder="Ej: 90/90-18 (opcional)">
+                                <small style="color: #888; font-size: 0.75rem; margin-top: 3px; display: block;">
+                                    Se mostrará como: "2.75-18 (equivale a 90/90-18)"
+                                </small>
+                            </div>
+                            <div class="form-group">
+                                <label>Rin</label>
+                                <input type="text" id="rin_delantera" name="rin_delantera">
+                            </div>
+                            <div class="form-group">
+                                <label>LI (Load Index)</label>
+                                <input type="text" id="li_delantera" name="li_delantera" placeholder="Ej: 58, 73">
+                            </div>
+                            <div class="form-group">
+                                <label>IV (Speed Index)</label>
+                                <input type="text" id="iv_delantera" name="iv_delantera" placeholder="Ej: W, V, H">
+                            </div>
+                            <div class="form-group">
+                                <label>TT (Tipo de Construcción)</label>
+                                <select id="tt_delantera" name="tt_delantera">
+                                    <option value="">Seleccionar...</option>
+                                    <option value="TL">TL (Tubeless)</option>
+                                    <option value="TT">TT (Tube Type)</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>NH</label>
+                                <input type="text" id="nh_delantera" name="nh_delantera" placeholder="Opcional">
+                            </div>
+                            <div class="form-group">
+                                <label>Nombre</label>
+                                <input type="text" id="nombre_delantera" name="nombre_delantera" placeholder="Ej: 120/70-17">
+                            </div>
+                            <div class="form-group">
+                                <label>Estado</label>
+                                <select id="estado_delantera" name="estado_delantera">
+                                    <option value="VERIFICADO">VERIFICADO</option>
+                                    <option value="PENDIENTE">PENDIENTE</option>
+                                    <option value="OBSOLETO">OBSOLETO</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Formulario Llanta TRASERA -->
+                    <div class="form-section" style="background: rgba(0,150,255,0.15); border-left: 4px solid #0096ff; padding: 20px; border-radius: 8px; margin: 20px 0;">
+                        <h4 style="color: #0096ff; margin-bottom: 15px; display: flex; align-items: center; gap: 10px;">
+                            <i class="fas fa-circle" style="font-size: 0.7rem;"></i> LLANTA TRASERA
+                        </h4>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>Tipo Neumático (puedes seleccionar múltiples)</label>
+                                <div style="display: flex; gap: 15px; flex-wrap: wrap; margin-top: 8px;">
+                                    <label style="display: flex; align-items: center; gap: 5px; cursor: pointer; padding: 8px 12px; background: rgba(255,255,255,0.05); border-radius: 6px; border: 1px solid rgba(255,255,255,0.1);">
+                                        <input type="checkbox" class="tipo-neumatico-checkbox" data-posicion="trasera" value="ASFALTO" style="cursor: pointer;">
+                                        <span>ASFALTO</span>
+                                    </label>
+                                    <label style="display: flex; align-items: center; gap: 5px; cursor: pointer; padding: 8px 12px; background: rgba(255,255,255,0.05); border-radius: 6px; border: 1px solid rgba(255,255,255,0.1);">
+                                        <input type="checkbox" class="tipo-neumatico-checkbox" data-posicion="trasera" value="DOBLE PROPOSITO" style="cursor: pointer;">
+                                        <span>DOBLE PROPOSITO</span>
+                                    </label>
+                                    <label style="display: flex; align-items: center; gap: 5px; cursor: pointer; padding: 8px 12px; background: rgba(255,255,255,0.05); border-radius: 6px; border: 1px solid rgba(255,255,255,0.1);">
+                                        <input type="checkbox" class="tipo-neumatico-checkbox" data-posicion="trasera" value="CROSS" style="cursor: pointer;">
+                                        <span>CROSS</span>
+                                    </label>
+                                </div>
+                                <input type="hidden" id="tipo_neumatico_trasera" name="tipo_neumatico_trasera">
+                            </div>
+                            <div class="form-group">
+                                <label>Marca Llanta</label>
+                                <input type="text" id="marca_llanta_trasera" name="marca_llanta_trasera">
+                            </div>
+                            <div class="form-group">
+                                <label>Modelo Llanta (Labrado)</label>
+                                <input type="text" id="modelo_llanta_trasera" name="modelo_llanta_trasera">
+                            </div>
+                            <div class="form-group">
+                                <label>Medida Principal <i class="fas fa-info-circle" title="Puedes ingresar en formato métrico (180/55-17) o imperial (3.50-16)" style="color: #888; font-size: 0.8rem; cursor: help;"></i></label>
+                                <input type="text" id="medida_trasera" name="medida_trasera" placeholder="Ej: 3.50-16 o 180/55-17" onblur="convertirMedida('trasera')">
+                            </div>
+                            <div class="form-group">
+                                <label>Medida Alternativa (Opcional) <i class="fas fa-info-circle" title="Medida equivalente en el otro formato. Ej: Si ingresaste 3.50-16, aquí puedes poner 100/80-16" style="color: #888; font-size: 0.8rem; cursor: help;"></i></label>
+                                <input type="text" id="medida_alt_trasera" name="medida_alt_trasera" placeholder="Ej: 100/80-16 (opcional)">
+                                <small style="color: #888; font-size: 0.75rem; margin-top: 3px; display: block;">
+                                    Se mostrará como: "3.50-16 (equivale a 100/80-16)"
+                                </small>
+                            </div>
+                            <div class="form-group">
+                                <label>Rin</label>
+                                <input type="text" id="rin_trasera" name="rin_trasera">
+                            </div>
+                            <div class="form-group">
+                                <label>LI (Load Index)</label>
+                                <input type="text" id="li_trasera" name="li_trasera" placeholder="Ej: 73, 81">
+                            </div>
+                            <div class="form-group">
+                                <label>IV (Speed Index)</label>
+                                <input type="text" id="iv_trasera" name="iv_trasera" placeholder="Ej: W, V, H">
+                            </div>
+                            <div class="form-group">
+                                <label>TT (Tipo de Construcción)</label>
+                                <select id="tt_trasera" name="tt_trasera">
+                                    <option value="">Seleccionar...</option>
+                                    <option value="TL">TL (Tubeless)</option>
+                                    <option value="TT">TT (Tube Type)</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>NH</label>
+                                <input type="text" id="nh_trasera" name="nh_trasera" placeholder="Opcional">
+                            </div>
+                            <div class="form-group">
+                                <label>Nombre</label>
+                                <input type="text" id="nombre_trasera" name="nombre_trasera" placeholder="Ej: 180/55-17">
+                            </div>
+                            <div class="form-group">
+                                <label>Estado</label>
+                                <select id="estado_trasera" name="estado_trasera">
+                                    <option value="VERIFICADO">VERIFICADO</option>
+                                    <option value="PENDIENTE">PENDIENTE</option>
+                                    <option value="OBSOLETO">OBSOLETO</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn-cancel" onclick="cerrarModalAplicabilidad()">Cancelar</button>
+                        <button type="submit" class="btn-save">
+                            <i class="fas fa-save"></i> Guardar
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Modal para Comparación por Medida basada en Aplicabilidad -->
+        <div id="modalComparacionMedida" class="modal">
+            <div class="modal-content" style="max-width: 95%; max-height: 90vh; overflow-y: auto;">
+                <div class="modal-header">
+                    <h3 id="modalComparacionTitulo">
+                        <i class="fas fa-balance-scale"></i> Comparación por Medida - Aplicabilidades
+                    </h3>
+                    <button class="close-modal" onclick="cerrarModalComparacionMedida()">&times;</button>
+                </div>
+                <div id="modalComparacionContenido" style="padding: 20px;">
+                    <div style="text-align: center; padding: 40px;">
+                        <i class="fas fa-spinner fa-spin" style="font-size: 2rem; color: var(--primary);"></i>
+                        <p>Cargando comparaciones...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+    
+    <script>
+        let ordenActual = { columna: null, direccion: 'asc' };
+        let filasOriginales = [];
+        
+        // Guardar filas originales al cargar
+        document.addEventListener('DOMContentLoaded', function() {
+            const filas = Array.from(document.querySelectorAll('#tablaMotos tbody tr'));
+            filasOriginales = filas.map(fila => fila.cloneNode(true));
+            
+            // Restaurar la navegación si se guardó antes del reload
+            const scrollToSection = sessionStorage.getItem('scrollToSection');
+            if (scrollToSection) {
+                sessionStorage.removeItem('scrollToSection');
+                setTimeout(() => {
+                    const section = document.getElementById(scrollToSection);
+                    if (section) {
+                        section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }
+                }, 100);
+            }
+        });
+        
+        function filtrarTabla() {
+            const busqueda = (document.getElementById('busqueda')?.value || '').toLowerCase();
+            const filtroSubsegmento = (document.getElementById('filtro-subsegmento')?.value || '').toLowerCase();
+            const filas = document.querySelectorAll('#tablaMotos tbody tr');
+            let visibleCount = 0;
+            
+            filas.forEach(fila => {
+                const modelo = fila.getAttribute('data-modelo') || '';
+                const marca = fila.getAttribute('data-marca') || '';
+                const cilindraje = String(fila.getAttribute('data-cilindraje') || '').toLowerCase();
+                const subsegmento = fila.getAttribute('data-subsegmento') || '';
+                const total = String(fila.getAttribute('data-total') || '').toLowerCase();
+                
+                // Buscar en campos de texto (no incluye subsegmento)
+                const textoCompleto = `${modelo} ${marca} ${cilindraje} ${total}`;
+                
+                let visible = true;
+                
+                // Filtro de búsqueda de texto
+                if (busqueda && !textoCompleto.includes(busqueda)) {
+                    visible = false;
+                }
+                
+                // Filtro de subsegmento
+                if (filtroSubsegmento && subsegmento !== filtroSubsegmento) {
+                    visible = false;
+                }
+                
+                if (visible) {
+                    fila.style.display = '';
+                    visibleCount++;
+                } else {
+                    fila.style.display = 'none';
+                }
+            });
+            
+            // Actualizar contador
+            const totalElement = document.getElementById('totalRegistros');
+            if (totalElement) {
+                totalElement.textContent = visibleCount;
+            }
+        }
+        
+        function ordenarPor(columna) {
+            const tbody = document.querySelector('#tablaMotos tbody');
+            const filas = Array.from(tbody.querySelectorAll('tr:not([style*="display: none"])'));
+            
+            // Determinar dirección de ordenamiento
+            if (ordenActual.columna === columna) {
+                ordenActual.direccion = ordenActual.direccion === 'asc' ? 'desc' : 'asc';
+            } else {
+                ordenActual.columna = columna;
+                ordenActual.direccion = 'asc';
+            }
+            
+            // Remover clases de ordenamiento de todos los headers
+            document.querySelectorAll('.sortable-header').forEach(header => {
+                header.classList.remove('sort-asc', 'sort-desc');
+            });
+            
+            // Agregar clase al header actual
+            const headerActual = document.querySelector(`.sortable-header[data-col="${columna}"]`);
+            if (headerActual) {
+                headerActual.classList.add(ordenActual.direccion === 'asc' ? 'sort-asc' : 'sort-desc');
+            }
+            
+            // Ordenar filas
+            filas.sort((a, b) => {
+                let valorA, valorB;
+                
+                switch(columna) {
+                    case 'modelo':
+                        valorA = (a.getAttribute('data-modelo') || '').toLowerCase();
+                        valorB = (b.getAttribute('data-modelo') || '').toLowerCase();
+                        break;
+                    case 'marca':
+                        valorA = (a.getAttribute('data-marca') || '').toLowerCase();
+                        valorB = (b.getAttribute('data-marca') || '').toLowerCase();
+                        break;
+                    case 'cilindraje':
+                        valorA = parseInt(a.getAttribute('data-cilindraje') || 0);
+                        valorB = parseInt(b.getAttribute('data-cilindraje') || 0);
+                        break;
+                    case 'subsegmento':
+                        valorA = (a.getAttribute('data-subsegmento') || '').toLowerCase();
+                        valorB = (b.getAttribute('data-subsegmento') || '').toLowerCase();
+                        break;
+                    case 'total':
+                        valorA = parseInt(a.getAttribute('data-total') || 0);
+                        valorB = parseInt(b.getAttribute('data-total') || 0);
+                        break;
+                    default:
+                        return 0;
+                }
+                
+                // Comparar valores
+                let comparacion = 0;
+                if (typeof valorA === 'number' && typeof valorB === 'number') {
+                    comparacion = valorA - valorB;
+                } else {
+                    comparacion = valorA.localeCompare(valorB);
+                }
+                
+                return ordenActual.direccion === 'asc' ? comparacion : -comparacion;
+            });
+            
+            // Reordenar filas en el DOM
+            filas.forEach(fila => tbody.appendChild(fila));
+        }
+        
+        function limpiarBusqueda() {
+            document.getElementById('busqueda').value = '';
+            document.getElementById('filtro-subsegmento').value = '';
+            filtrarTabla();
+        }
+        
+        // Función para cambiar de pestaña
+        function mostrarTab(tabName) {
+            // Ocultar todas las pestañas
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Mostrar la pestaña seleccionada
+            document.getElementById(`tab-${tabName}`).classList.add('active');
+            event.target.classList.add('active');
+        }
+        
+        // Funciones para Aplicabilidades
+        function filtrarAplicabilidad() {
+            const busqueda = (document.getElementById('busqueda-aplicabilidad')?.value || '').toLowerCase();
+            const grupos = document.querySelectorAll('.grupo-aplicabilidad');
+            let visibleCount = 0;
+            
+            grupos.forEach(grupo => {
+                const marca = grupo.getAttribute('data-marca') || '';
+                const modelo = grupo.getAttribute('data-modelo') || '';
+                const items = grupo.querySelectorAll('.item-llanta');
+                let grupoVisible = false;
+                let itemsVisibles = 0;
+                
+                items.forEach(item => {
+                    const itemMarca = item.getAttribute('data-marca') || '';
+                    const itemModelo = item.getAttribute('data-modelo') || '';
+                    const itemMedida = item.getAttribute('data-medida') || '';
+                    const textoCompleto = `${marca} ${modelo} ${itemMarca} ${itemModelo} ${itemMedida}`;
+                    
+                    if (!busqueda || textoCompleto.includes(busqueda)) {
+                        item.style.display = '';
+                        itemsVisibles++;
+                        grupoVisible = true;
+                    } else {
+                        item.style.display = 'none';
+                    }
+                });
+                
+                if (grupoVisible) {
+                    grupo.style.display = '';
+                    visibleCount += itemsVisibles;
+                } else {
+                    grupo.style.display = 'none';
+                }
+            });
+            
+            document.getElementById('totalAplicabilidades').textContent = visibleCount;
+        }
+        
+        function limpiarBusquedaAplicabilidad() {
+            document.getElementById('busqueda-aplicabilidad').value = '';
+            filtrarAplicabilidad();
+        }
+        
+        function abrirAplicabilidadDesdeMoto(row, marca, modelo, cilindraje, subsegmento, foto) {
+            // Si row es un elemento, obtener datos desde los atributos data
+            if (row && row.getAttribute) {
+                const id = row.getAttribute('data-id');
+                marca = row.getAttribute('data-marca-modelo') || '';
+                modelo = row.getAttribute('data-modelo-texto') || '';
+                cilindraje = row.getAttribute('data-cilindraje-val') || '';
+                subsegmento = row.getAttribute('data-subsegmento-texto') || '';
+                foto = row.getAttribute('data-foto-url') || '';
+                
+                // Prellenar el formulario con los datos de la moto
+                document.getElementById('moto-id-foto').value = id;
+            } else {
+                // Si se pasan los parámetros directamente (desde botón Agregar Llanta)
+                document.getElementById('moto-id-foto').value = '';
+                
+                // Buscar el subsegmento desde la lista de motos si no se proporcionó
+                if (!subsegmento && marca && modelo) {
+                    const motos = {{ motos|tojson }};
+                    const motoEncontrada = motos.find(m => 
+                        (m.marca_modelo === marca || m.marca_modelo?.includes(marca)) &&
+                        (m.modelo === modelo || m.modelo?.includes(modelo))
+                    );
+                    if (motoEncontrada && motoEncontrada.subsegmento) {
+                        subsegmento = motoEncontrada.subsegmento;
+                        // También obtener el ID y foto si están disponibles
+                        if (motoEncontrada.id) {
+                            document.getElementById('moto-id-foto').value = motoEncontrada.id;
+                        }
+                        if (motoEncontrada.foto) {
+                            foto = motoEncontrada.foto;
+                        }
+                    }
+                }
+            }
+            
+            // Prellenar campos del formulario
+            document.getElementById('marca_vehiculo').value = marca || '';
+            document.getElementById('modelo_vehiculo').value = modelo || '';
+            
+            // Mostrar información del modelo seleccionado
+            const modeloInfo = document.getElementById('modelo-seleccionado-info');
+            const modeloTexto = document.getElementById('modelo-seleccionado-texto');
+            modeloInfo.style.display = 'block';
+            modeloTexto.textContent = `${marca || 'Sin marca'} - ${modelo || 'Sin modelo'}`;
+            
+            // Guardar el subsegmento para usarlo después de abrir el modal
+            const subsegmentoParaLlenar = subsegmento || '';
+            
+            // Si no hay subsegmento, intentar buscarlo desde la lista de motos
+            if (!subsegmentoParaLlenar && marca && modelo) {
+                const motos = {{ motos|tojson }};
+                const motoEncontrada = motos.find(m => 
+                    (m.marca_modelo === marca || m.marca_modelo?.includes(marca)) &&
+                    (m.modelo === modelo || m.modelo?.includes(modelo))
+                );
+                if (motoEncontrada && motoEncontrada.subsegmento) {
+                    subsegmento = motoEncontrada.subsegmento;
+                }
+            }
+            
+            // Función para llenar el tipo de vehículo (se ejecutará después de abrir el modal)
+            const llenarTipoVehiculo = function() {
+                const tipoVehiculo = document.getElementById('tipo_vehiculo');
+                if (!tipoVehiculo) {
+                    console.log('Tipo vehículo no encontrado, reintentando...');
+                    setTimeout(llenarTipoVehiculo, 100);
+                    return;
+                }
+                
+                const subsegmentoFinal = subsegmento || subsegmentoParaLlenar;
+                console.log('Subsegmento encontrado:', subsegmentoFinal);
+                
+                if (subsegmentoFinal && subsegmentoFinal.trim()) {
+                    const subsegmentoTrim = subsegmentoFinal.trim();
+                    const subsegmentoUpper = subsegmentoTrim.toUpperCase();
+                    
+                    // Verificar si el subsegmento existe como opción en el select
+                    let opcionExiste = false;
+                    let valorExistente = '';
+                    for (let option of tipoVehiculo.options) {
+                        if (option.value && option.value.toUpperCase() === subsegmentoUpper) {
+                            opcionExiste = true;
+                            valorExistente = option.value;
+                            break;
+                        }
+                    }
+                    
+                    // Si no existe la opción, agregarla
+                    if (!opcionExiste && subsegmentoTrim) {
+                        const nuevaOpcion = document.createElement('option');
+                        nuevaOpcion.value = subsegmentoTrim;
+                        nuevaOpcion.textContent = subsegmentoTrim;
+                        tipoVehiculo.appendChild(nuevaOpcion);
+                        valorExistente = subsegmentoTrim;
+                        console.log('Opción agregada:', subsegmentoTrim);
+                    }
+                    
+                    // Seleccionar el subsegmento
+                    if (valorExistente) {
+                        tipoVehiculo.value = valorExistente;
+                        tipoVehiculo.dispatchEvent(new Event('change', { bubbles: true }));
+                        console.log('Valor establecido:', valorExistente);
+                    } else if (subsegmentoTrim) {
+                        tipoVehiculo.value = subsegmentoTrim;
+                        tipoVehiculo.dispatchEvent(new Event('change', { bubbles: true }));
+                        console.log('Valor establecido (fallback):', subsegmentoTrim);
+                    }
+                } else {
+                    console.log('No hay subsegmento para llenar');
+                }
+            };
+            
+            // Guardar la función para ejecutarla después de abrir el modal
+            window.llenarTipoVehiculoCallback = llenarTipoVehiculo;
+            
+            // Mostrar foto si existe
+            if (foto) {
+                const previewDiv = document.getElementById('preview-foto');
+                const previewImg = document.getElementById('preview-img');
+                previewImg.src = foto;
+                previewDiv.style.display = 'block';
+            } else {
+                document.getElementById('preview-foto').style.display = 'none';
+            }
+            
+            // Abrir el modal
+            abrirModalAplicabilidad();
+            
+            // Llenar el tipo de vehículo después de que el modal esté abierto y después del reset
+            // Solo si NO estamos en modo edición (cuando no hay IDs de aplicabilidad)
+            setTimeout(function() {
+                const idDelantera = document.getElementById('aplicabilidad-id-delantera')?.value;
+                const idTrasera = document.getElementById('aplicabilidad-id-trasera')?.value;
+                // Solo ejecutar el callback si NO estamos editando (no hay IDs)
+                if (!idDelantera && !idTrasera && window.llenarTipoVehiculoCallback) {
+                    window.llenarTipoVehiculoCallback();
+                    window.llenarTipoVehiculoCallback = null;
+                } else {
+                    // Limpiar el callback si estamos en modo edición
+                    window.llenarTipoVehiculoCallback = null;
+                }
+            }, 300);
+        }
+        
+        function eliminarFotoPreview() {
+            document.getElementById('preview-foto').style.display = 'none';
+            document.getElementById('preview-img').src = '';
+            document.getElementById('foto-moto').value = '';
+        }
+        
+        // Función para convertir medida imperial a métrica
+        async function convertirMedida(posicion) {
+            const medidaInput = document.getElementById(`medida_${posicion}`);
+            const medidaAltInput = document.getElementById(`medida_alt_${posicion}`);
+            const medida = medidaInput.value.trim();
+            
+            if (!medida) {
+                return;
+            }
+            
+            // Verificar si es formato imperial (ej: 2.75-18)
+            const imperialMatch = medida.match(/^(\d+\.?\d*)-(\d+)$/);
+            if (imperialMatch) {
+                try {
+                    const response = await fetch('/api/convertir-medida', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ medida: medida })
+                    });
+                    
+                    const result = await response.json();
+                    if (result.success && result.medida_metric && medidaAltInput) {
+                        // Llenar automáticamente el campo de medida alternativa
+                        medidaAltInput.value = result.medida_metric;
+                    }
+                } catch (error) {
+                    console.error('Error al convertir medida:', error);
+                }
+            }
+        }
+        
+        // Función para actualizar el campo hidden del tipo de neumático
+        function actualizarTipoNeumaticoHidden(posicion) {
+            const checkboxes = document.querySelectorAll(`.tipo-neumatico-checkbox[data-posicion="${posicion}"]:checked`);
+            const valores = Array.from(checkboxes).map(cb => cb.value);
+            const hiddenInput = document.getElementById(`tipo_neumatico_${posicion}`);
+            if (hiddenInput) {
+                hiddenInput.value = valores.join(', ');
+            }
+        }
+        
+        // Función para cargar valores en los checkboxes desde el campo hidden
+        function cargarTipoNeumaticoCheckboxes(posicion, valor) {
+            if (!valor) return;
+            
+            // Limpiar todos los checkboxes primero
+            const checkboxes = document.querySelectorAll(`.tipo-neumatico-checkbox[data-posicion="${posicion}"]`);
+            checkboxes.forEach(cb => cb.checked = false);
+            
+            // Separar por comas y marcar los correspondientes
+            const valores = valor.split(',').map(v => v.trim());
+            checkboxes.forEach(cb => {
+                if (valores.includes(cb.value)) {
+                    cb.checked = true;
+                }
+            });
+        }
+        
+        // Preview de foto al seleccionar archivo
+        document.addEventListener('DOMContentLoaded', function() {
+            const fotoInput = document.getElementById('foto-moto');
+            if (fotoInput) {
+                fotoInput.addEventListener('change', function(e) {
+                    const file = e.target.files[0];
+                    if (file) {
+                        const reader = new FileReader();
+                        reader.onload = function(e) {
+                            const previewDiv = document.getElementById('preview-foto');
+                            const previewImg = document.getElementById('preview-img');
+                            previewImg.src = e.target.result;
+                            previewDiv.style.display = 'block';
+                        };
+                        reader.readAsDataURL(file);
+                    }
+                });
+            }
+            
+            // Manejar checkboxes de tipo de neumático
+            const checkboxes = document.querySelectorAll('.tipo-neumatico-checkbox');
+            checkboxes.forEach(checkbox => {
+                checkbox.addEventListener('change', function() {
+                    const posicion = this.getAttribute('data-posicion');
+                    actualizarTipoNeumaticoHidden(posicion);
+                });
+            });
+        });
+        
+        function abrirModalAplicabilidad(id = null) {
+            const modal = document.getElementById('modalAplicabilidad');
+            const form = document.getElementById('formAplicabilidad');
+            const titulo = document.getElementById('modalTitulo');
+            const selectorModelo = document.getElementById('selector-modelo');
+            
+            if (id) {
+                // Limpiar cualquier callback pendiente que pueda interferir
+                window.llenarTipoVehiculoCallback = null;
+                
+                titulo.innerHTML = '<i class="fas fa-edit"></i> Editar Aplicabilidad';
+                if (selectorModelo) {
+                    selectorModelo.disabled = true; // No permitir cambiar modelo al editar
+                }
+                cargarAplicabilidad(id);
+            } else {
+                titulo.innerHTML = '<i class="fas fa-plus"></i> Nueva Aplicabilidad';
+                // Guardar el valor del tipo_vehiculo antes del reset
+                const tipoVehiculoAntes = document.getElementById('tipo_vehiculo')?.value || '';
+                form.reset();
+                document.getElementById('aplicabilidad-id').value = '';
+                document.getElementById('aplicabilidad-id-delantera').value = '';
+                document.getElementById('aplicabilidad-id-trasera').value = '';
+                document.getElementById('moto-id-foto').value = '';
+                // Resetear todos los campos de delantera y trasera
+                document.getElementById('estado_delantera').value = 'VERIFICADO';
+                document.getElementById('estado_trasera').value = 'VERIFICADO';
+                // Limpiar checkboxes de tipo de neumático
+                document.querySelectorAll('.tipo-neumatico-checkbox').forEach(cb => cb.checked = false);
+                document.getElementById('tipo_neumatico_delantera').value = '';
+                document.getElementById('tipo_neumatico_trasera').value = '';
+                
+                // Restaurar el tipo_vehiculo después del reset si había un valor guardado
+                if (tipoVehiculoAntes && window.llenarTipoVehiculoCallback) {
+                    // El callback se ejecutará después con setTimeout
+                } else if (tipoVehiculoAntes) {
+                    setTimeout(function() {
+                        const tipoVehiculo = document.getElementById('tipo_vehiculo');
+                        if (tipoVehiculo) {
+                            tipoVehiculo.value = tipoVehiculoAntes;
+                        }
+                    }, 100);
+                }
+            }
+            
+            modal.classList.add('active');
+        }
+        
+        function cerrarModalAplicabilidad() {
+            document.getElementById('modalAplicabilidad').classList.remove('active');
+        }
+        
+        async function cargarAplicabilidad(id) {
+            try {
+                const response = await fetch(`/api/aplicabilidad/editar/${id}`);
+                const result = await response.json();
+                
+                if (result.success) {
+                    const data = result.data;
+                    const dataOpuesta = result.data_opuesta || null;
+                    
+                    // Cargar datos comunes
+                    document.getElementById('marca_vehiculo').value = data.marca_vehiculo || '';
+                    document.getElementById('modelo_vehiculo').value = data.modelo_vehiculo || '';
+                    
+                    // Establecer tipo_vehiculo y agregar opción si no existe
+                    const tipoVehiculoSelect = document.getElementById('tipo_vehiculo');
+                    const tipoVehiculoValue = data.tipo_vehiculo || '';
+                    if (tipoVehiculoValue && tipoVehiculoSelect) {
+                        // Verificar si la opción existe
+                        let opcionExiste = false;
+                        for (let option of tipoVehiculoSelect.options) {
+                            if (option.value && option.value.toUpperCase() === tipoVehiculoValue.toUpperCase()) {
+                                opcionExiste = true;
+                                tipoVehiculoSelect.value = option.value;
+                                break;
+                            }
+                        }
+                        // Si no existe, agregarla
+                        if (!opcionExiste) {
+                            const nuevaOpcion = document.createElement('option');
+                            nuevaOpcion.value = tipoVehiculoValue;
+                            nuevaOpcion.textContent = tipoVehiculoValue;
+                            tipoVehiculoSelect.appendChild(nuevaOpcion);
+                            tipoVehiculoSelect.value = tipoVehiculoValue;
+                        }
+                    }
+                    
+                    // Cargar datos según la posición
+                    if (data.posicion === 'DELANTERA') {
+                        document.getElementById('aplicabilidad-id-delantera').value = data.id;
+                        const tipoNeumaticoDelantera = data.tipo_neumatico || '';
+                        document.getElementById('tipo_neumatico_delantera').value = tipoNeumaticoDelantera;
+                        cargarTipoNeumaticoCheckboxes('delantera', tipoNeumaticoDelantera);
+                        document.getElementById('marca_llanta_delantera').value = data.marca_llanta || '';
+                        document.getElementById('modelo_llanta_delantera').value = data.modelo_llanta || '';
+                        document.getElementById('medida_delantera').value = data.medida || '';
+                        document.getElementById('medida_alt_delantera').value = data.medida_alternativa || '';
+                        document.getElementById('rin_delantera').value = data.rin || '';
+                        document.getElementById('li_delantera').value = data.li || '';
+                        document.getElementById('iv_delantera').value = data.iv || '';
+                        document.getElementById('tt_delantera').value = data.tt || '';
+                        document.getElementById('nh_delantera').value = data.nh || '';
+                        document.getElementById('nombre_delantera').value = data.nombre || '';
+                        document.getElementById('estado_delantera').value = data.estado || 'VERIFICADO';
+                        
+                        // Cargar datos de trasera si existe
+                        if (dataOpuesta) {
+                            document.getElementById('aplicabilidad-id-trasera').value = dataOpuesta.id;
+                            const tipoNeumaticoTrasera = dataOpuesta.tipo_neumatico || '';
+                            document.getElementById('tipo_neumatico_trasera').value = tipoNeumaticoTrasera;
+                            cargarTipoNeumaticoCheckboxes('trasera', tipoNeumaticoTrasera);
+                            document.getElementById('marca_llanta_trasera').value = dataOpuesta.marca_llanta || '';
+                            document.getElementById('modelo_llanta_trasera').value = dataOpuesta.modelo_llanta || '';
+                            document.getElementById('medida_trasera').value = dataOpuesta.medida || '';
+                            document.getElementById('medida_alt_trasera').value = dataOpuesta.medida_alternativa || '';
+                            document.getElementById('rin_trasera').value = dataOpuesta.rin || '';
+                            document.getElementById('li_trasera').value = dataOpuesta.li || '';
+                            document.getElementById('iv_trasera').value = dataOpuesta.iv || '';
+                            document.getElementById('tt_trasera').value = dataOpuesta.tt || '';
+                            document.getElementById('nh_trasera').value = dataOpuesta.nh || '';
+                            document.getElementById('nombre_trasera').value = dataOpuesta.nombre || '';
+                            document.getElementById('estado_trasera').value = dataOpuesta.estado || 'VERIFICADO';
+                        } else {
+                            document.getElementById('aplicabilidad-id-trasera').value = '';
+                        }
+                    } else if (data.posicion === 'POSTERIOR') {
+                        document.getElementById('aplicabilidad-id-trasera').value = data.id;
+                        const tipoNeumaticoTrasera = data.tipo_neumatico || '';
+                        document.getElementById('tipo_neumatico_trasera').value = tipoNeumaticoTrasera;
+                        cargarTipoNeumaticoCheckboxes('trasera', tipoNeumaticoTrasera);
+                        document.getElementById('marca_llanta_trasera').value = data.marca_llanta || '';
+                        document.getElementById('modelo_llanta_trasera').value = data.modelo_llanta || '';
+                        document.getElementById('medida_trasera').value = data.medida || '';
+                        document.getElementById('medida_alt_trasera').value = data.medida_alternativa || '';
+                        document.getElementById('rin_trasera').value = data.rin || '';
+                        document.getElementById('li_trasera').value = data.li || '';
+                        document.getElementById('iv_trasera').value = data.iv || '';
+                        document.getElementById('tt_trasera').value = data.tt || '';
+                        document.getElementById('nh_trasera').value = data.nh || '';
+                        document.getElementById('nombre_trasera').value = data.nombre || '';
+                        document.getElementById('estado_trasera').value = data.estado || 'VERIFICADO';
+                        
+                        // Cargar datos de delantera si existe
+                        if (dataOpuesta) {
+                            document.getElementById('aplicabilidad-id-delantera').value = dataOpuesta.id;
+                            const tipoNeumaticoDelantera = dataOpuesta.tipo_neumatico || '';
+                            document.getElementById('tipo_neumatico_delantera').value = tipoNeumaticoDelantera;
+                            cargarTipoNeumaticoCheckboxes('delantera', tipoNeumaticoDelantera);
+                            document.getElementById('marca_llanta_delantera').value = dataOpuesta.marca_llanta || '';
+                            document.getElementById('modelo_llanta_delantera').value = dataOpuesta.modelo_llanta || '';
+                            document.getElementById('medida_delantera').value = dataOpuesta.medida || '';
+                            document.getElementById('medida_alt_delantera').value = dataOpuesta.medida_alternativa || '';
+                            document.getElementById('rin_delantera').value = dataOpuesta.rin || '';
+                            document.getElementById('li_delantera').value = dataOpuesta.li || '';
+                            document.getElementById('iv_delantera').value = dataOpuesta.iv || '';
+                            document.getElementById('tt_delantera').value = dataOpuesta.tt || '';
+                            document.getElementById('nh_delantera').value = dataOpuesta.nh || '';
+                            document.getElementById('nombre_delantera').value = dataOpuesta.nombre || '';
+                            document.getElementById('estado_delantera').value = dataOpuesta.estado || 'VERIFICADO';
+                        } else {
+                            document.getElementById('aplicabilidad-id-delantera').value = '';
+                        }
+                    }
+                    
+                    // Buscar y cargar foto de la moto
+                    const marcaModelo = data.marca_vehiculo || '';
+                    const modeloTexto = data.modelo_vehiculo || '';
+                    if (marcaModelo && modeloTexto) {
+                        // Buscar la moto en la tabla para obtener el ID
+                        const motos = {{ motos|tojson }};
+                        const motoEncontrada = motos.find(m => 
+                            (m.marca_modelo === marcaModelo || m.marca_modelo?.includes(marcaModelo)) &&
+                            (m.modelo === modeloTexto || m.modelo?.includes(modeloTexto))
+                        );
+                        if (motoEncontrada) {
+                            document.getElementById('moto-id-foto').value = motoEncontrada.id;
+                            if (motoEncontrada.foto) {
+                            const previewImg = document.getElementById('preview-img');
+                            const previewFoto = document.getElementById('preview-foto');
+                            if (previewImg && previewFoto) {
+                                previewImg.src = motoEncontrada.foto;
+                                previewFoto.style.display = 'block';
+                            }
+                            }
+                        }
+                    }
+                }
+            } catch (error) {
+                alert('Error al cargar la aplicabilidad: ' + error.message);
+            }
+        }
+        
+        
+        async function guardarAplicabilidad(event) {
+            event.preventDefault();
+            
+            const marca_vehiculo = document.getElementById('marca_vehiculo').value;
+            const modelo_vehiculo = document.getElementById('modelo_vehiculo').value;
+            const tipo_vehiculo = document.getElementById('tipo_vehiculo').value;
+            
+            // Datos comunes para ambos registros
+            const datosComunes = {
+                marca_vehiculo: marca_vehiculo,
+                modelo_vehiculo: modelo_vehiculo,
+                tipo_vehiculo: tipo_vehiculo
+            };
+            
+            // Datos LLANTA DELANTERA
+            // Asegurar que el campo hidden esté actualizado antes de guardar
+            actualizarTipoNeumaticoHidden('delantera');
+            const datosDelantera = {
+                ...datosComunes,
+                tipo_neumatico: document.getElementById('tipo_neumatico_delantera').value,
+                marca_llanta: document.getElementById('marca_llanta_delantera').value,
+                modelo_llanta: document.getElementById('modelo_llanta_delantera').value,
+                medida: document.getElementById('medida_delantera').value,
+                medida_alternativa: document.getElementById('medida_alt_delantera').value,
+                rin: document.getElementById('rin_delantera').value,
+                li: document.getElementById('li_delantera').value,
+                iv: document.getElementById('iv_delantera').value,
+                tt: document.getElementById('tt_delantera').value,
+                nh: document.getElementById('nh_delantera').value,
+                posicion: 'DELANTERA',
+                nombre: document.getElementById('nombre_delantera').value || document.getElementById('medida_delantera').value,
+                estado: document.getElementById('estado_delantera').value || 'VERIFICADO'
+            };
+            
+            // Datos LLANTA TRASERA
+            // Asegurar que el campo hidden esté actualizado antes de guardar
+            actualizarTipoNeumaticoHidden('trasera');
+            const datosTrasera = {
+                ...datosComunes,
+                tipo_neumatico: document.getElementById('tipo_neumatico_trasera').value,
+                marca_llanta: document.getElementById('marca_llanta_trasera').value,
+                modelo_llanta: document.getElementById('modelo_llanta_trasera').value,
+                medida: document.getElementById('medida_trasera').value,
+                medida_alternativa: document.getElementById('medida_alt_trasera').value,
+                rin: document.getElementById('rin_trasera').value,
+                li: document.getElementById('li_trasera').value,
+                iv: document.getElementById('iv_trasera').value,
+                tt: document.getElementById('tt_trasera').value,
+                nh: document.getElementById('nh_trasera').value,
+                posicion: 'POSTERIOR',
+                nombre: document.getElementById('nombre_trasera').value || document.getElementById('medida_trasera').value,
+                estado: document.getElementById('estado_trasera').value || 'VERIFICADO'
+            };
+            
+            // Validar que al menos una llanta tenga datos
+            if (!datosDelantera.medida && !datosTrasera.medida) {
+                alert('Debes ingresar al menos una medida (delantera o trasera)');
+                return;
+            }
+            
+            try {
+                const promesas = [];
+                const idDelantera = document.getElementById('aplicabilidad-id-delantera').value;
+                const idTrasera = document.getElementById('aplicabilidad-id-trasera').value;
+                
+                // Crear/actualizar llanta DELANTERA si tiene datos
+                if (datosDelantera.medida) {
+                    const urlDelantera = idDelantera ? `/api/aplicabilidad/actualizar/${idDelantera}` : '/api/aplicabilidad/crear';
+                    promesas.push(
+                        fetch(urlDelantera, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(datosDelantera)
+                        })
+                    );
+                }
+                
+                // Crear/actualizar llanta TRASERA si tiene datos
+                if (datosTrasera.medida) {
+                    const urlTrasera = idTrasera ? `/api/aplicabilidad/actualizar/${idTrasera}` : '/api/aplicabilidad/crear';
+                    promesas.push(
+                        fetch(urlTrasera, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(datosTrasera)
+                        })
+                    );
+                }
+                
+                const resultados = await Promise.all(promesas);
+                const jsonResults = await Promise.all(resultados.map(r => r.json()));
+                
+                const todosExitosos = jsonResults.every(r => r.success);
+                
+                if (todosExitosos) {
+                    // Subir foto si existe
+                    await subirFotoMoto();
+                    
+                    const registrosCreados = jsonResults.length;
+                    alert(`Se ${registrosCreados > 1 ? 'crearon' : 'creó'} ${registrosCreados} registro${registrosCreados > 1 ? 's' : ''} correctamente`);
+                    cerrarModalAplicabilidad();
+                    // Mantener la sección activa y recargar
+                    sessionStorage.setItem('scrollToSection', 'aplicabilidades');
+                    location.reload();
+                } else {
+                    const errores = jsonResults.filter(r => !r.success).map(r => r.message).join(', ');
+                    alert('Error: ' + errores);
+                }
+            } catch (error) {
+                alert('Error al guardar: ' + error.message);
+            }
+        }
+        
+        async function subirFotoMoto() {
+            const fotoInput = document.getElementById('foto-moto');
+            const motoId = document.getElementById('moto-id-foto').value;
+            
+            if (fotoInput && fotoInput.files && fotoInput.files.length > 0 && motoId) {
+                const formData = new FormData();
+                formData.append('foto', fotoInput.files[0]);
+                formData.append('moto_id', motoId);
+                
+                try {
+                    const response = await fetch('/api/motos/subir-foto', {
+                        method: 'POST',
+                        body: formData
+                    });
+                    
+                    const result = await response.json();
+                    if (!result.success) {
+                        console.error('Error al subir foto:', result.message);
+                    }
+                } catch (error) {
+                    console.error('Error al subir foto:', error);
+                }
+            }
+        }
+        
+        async function editarAplicabilidad(id) {
+            abrirModalAplicabilidad(id);
+        }
+        
+        function descargarAplicabilidadesExcel() {
+            window.location.href = '/api/aplicabilidad/descargar-excel';
+        }
+        
+        async function eliminarAplicabilidad(id) {
+            if (!confirm('¿Estás seguro de eliminar esta aplicabilidad?')) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/api/aplicabilidad/eliminar/${id}`, {
+                    method: 'DELETE'
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    alert(result.message);
+                    // Mantener la navegación y recargar
+                    sessionStorage.setItem('scrollToSection', 'aplicabilidades');
+                    location.reload();
+                } else {
+                    alert('Error: ' + result.message);
+                }
+            } catch (error) {
+                alert('Error al eliminar: ' + error.message);
+            }
+        }
+        
+        function actualizarContadorAplicabilidades() {
+            const items = document.querySelectorAll('.item-llanta');
+            const total = items.length;
+            const totalElement = document.getElementById('totalAplicabilidades');
+            const totalTotalElement = document.getElementById('totalAplicabilidadesTotal');
+            if (totalElement) totalElement.textContent = total;
+            if (totalTotalElement) totalTotalElement.textContent = total;
+        }
+        
+        // Modal para ver foto en tamaño completo
+        function abrirModalFoto(urlFoto) {
+            const modalFoto = document.getElementById('modalFoto');
+            const imgFoto = document.getElementById('imgFotoGrande');
+            if (modalFoto && imgFoto) {
+                imgFoto.src = urlFoto;
+                modalFoto.classList.add('active');
+            }
+        }
+        
+        function cerrarModalFoto() {
+            const modalFoto = document.getElementById('modalFoto');
+            if (modalFoto) {
+                modalFoto.classList.remove('active');
+            }
+        }
+        
+        // Cerrar modal de foto al hacer click fuera de la imagen
+        const modalFotoEl = document.getElementById('modalFoto');
+        if (modalFotoEl) {
+            modalFotoEl.addEventListener('click', function(e) {
+                if (e.target.id === 'modalFoto') {
+                    cerrarModalFoto();
+                }
+            });
+        }
+        
+        // Cerrar modal al hacer clic fuera
+        document.getElementById('modalAplicabilidad').addEventListener('click', function(e) {
+            if (e.target === this) {
+                cerrarModalAplicabilidad();
+            }
+        });
+        
+        // Funciones para Comparación por Medida
+        async function verComparacionPorMedida(marca, modelo) {
+            const modal = document.getElementById('modalComparacionMedida');
+            const contenido = document.getElementById('modalComparacionContenido');
+            const titulo = document.getElementById('modalComparacionTitulo');
+            
+            titulo.innerHTML = `<i class="fas fa-balance-scale"></i> Comparación por Medida - ${marca} ${modelo}`;
+            contenido.innerHTML = '<div style="text-align: center; padding: 40px;"><i class="fas fa-spinner fa-spin" style="font-size: 2rem; color: var(--primary);"></i><p>Cargando comparaciones...</p></div>';
+            modal.classList.add('active');
+            
+            try {
+                const response = await fetch(`/api/aplicabilidad/comparacion-por-medida?marca=${encodeURIComponent(marca)}&modelo=${encodeURIComponent(modelo)}`);
+                const data = await response.json();
+                
+                if (!data.success) {
+                    contenido.innerHTML = `<div style="text-align: center; padding: 40px; color: #f00;"><i class="fas fa-exclamation-circle"></i> Error: ${data.message}</div>`;
+                    return;
+                }
+                
+                if (data.comparaciones_por_medida.length === 0) {
+                    contenido.innerHTML = `<div style="text-align: center; padding: 40px; color: #888;"><i class="fas fa-info-circle"></i> ${data.message || 'No se encontraron comparaciones para este vehículo'}</div>`;
+                    return;
+                }
+                
+                // Guardar marca, modelo y datos para usar en los botones
+                window.comparacionActualMarca = marca;
+                window.comparacionActualModelo = modelo;
+                window.comparacionActualData = data;
+                
+                let html = `
+                    <div style="margin-bottom: 20px; padding: 15px; background: rgba(220,20,60,0.1); border-radius: 8px; border-left: 4px solid var(--primary);">
+                        <p style="margin: 0; color: #fff;"><strong>Medidas aplicables:</strong> ${data.medidas_aplicables.join(', ')}</p>
+                        <p style="margin: 5px 0 0 0; color: #aaa; font-size: 0.9rem;">Total: ${data.total_medidas} medida(s) con ${data.comparaciones_por_medida.length} comparaciones disponibles</p>
+                    </div>
+                `;
+                
+                for (const comp of data.comparaciones_por_medida) {
+                    html += `
+                        <div style="margin-bottom: 30px; background: rgba(255,255,255,0.03); border-radius: 12px; padding: 20px; border-left: 4px solid var(--primary);">
+                            <h4 style="color: var(--primary); margin: 0 0 15px 0; font-size: 1.2rem;">
+                                <i class="fas fa-ruler"></i> Medida: ${comp.medida}
+                            </h4>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 15px;">
+                                <div style="text-align: center; padding: 10px; background: rgba(255,77,0,0.1); border-radius: 8px;">
+                                    <strong style="color: #FF4D00;">EXTREME MAX</strong>
+                                    <div style="color: #fff; font-size: 1.5rem; margin-top: 5px;">${comp.total_extreme}</div>
+                                    <div style="color: #aaa; font-size: 0.85rem;">llanta(s)</div>
+                                </div>
+                                <div style="text-align: center; padding: 10px; background: rgba(0,255,255,0.1); border-radius: 8px;">
+                                    <strong style="color: #0ff;">TIMSUN</strong>
+                                    <div style="color: #fff; font-size: 1.5rem; margin-top: 5px;">${comp.total_timsun}</div>
+                                    <div style="color: #aaa; font-size: 0.85rem;">llanta(s)</div>
+                                </div>
+                            </div>
+                            
+                            <div style="overflow-x: auto;">
+                                <table style="width: 100%; border-collapse: collapse; background: rgba(0,0,0,0.3);">
+                                    <thead>
+                                        <tr style="background: rgba(220,20,60,0.3);">
+                                            <th style="padding: 12px; text-align: left; border: 1px solid rgba(255,255,255,0.1); color: #FF4D00;">EXTREME MAX</th>
+                                            <th style="padding: 12px; text-align: left; border: 1px solid rgba(255,255,255,0.1); color: #0ff;">TIMSUN</th>
+                                            <th style="padding: 12px; text-align: left; border: 1px solid rgba(255,255,255,0.1);">Comparación</th>
+                                            <th style="padding: 12px; text-align: center; border: 1px solid rgba(255,255,255,0.1);">Acción</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                    `;
+                    
+                    for (let idx = 0; idx < comp.filas.length; idx++) {
+                        const fila = comp.filas[idx];
+                        html += '<tr>';
+                        
+                        // Columna EXTREME
+                        if (fila.extreme) {
+                            const llantaExtreme = JSON.stringify(fila.extreme).replace(/"/g, '&quot;');
+                            html += `
+                                <td style="padding: 12px; border: 1px solid rgba(255,255,255,0.1);">
+                                    <div style="display: flex; align-items: center; gap: 10px;">
+                                        ${fila.extreme.foto ? `<img src="${fila.extreme.foto}" alt="${fila.extreme.codigo}" style="width: 60px; height: 60px; object-fit: cover; border-radius: 4px;">` : ''}
+                                        <div style="flex: 1;">
+                                            <strong style="color: #FF4D00;">${fila.extreme.codigo || '-'}</strong>
+                                            <div style="color: #aaa; font-size: 0.9rem;">${fila.extreme.labrado || '-'}</div>
+                                            <div style="color: #888; font-size: 0.85rem;">${fila.extreme.tipo || '-'}</div>
+                                            ${fila.extreme.precio ? `<div style="color: #0f0; font-size: 0.9rem; margin-top: 5px;">$${parseFloat(fila.extreme.precio).toFixed(2)}</div>` : ''}
+                                            <button onclick="crearAplicabilidadDesdeComparacion('${comp.medida.replace(/'/g, "\\'")}', ${idx}, 'EXTREME')" 
+                                                    style="margin-top: 8px; padding: 6px 12px; background: rgba(255,77,0,0.3); border: 1px solid #FF4D00; color: #FF4D00; border-radius: 4px; cursor: pointer; font-size: 0.8rem; font-weight: 600;">
+                                                <i class="fas fa-plus-circle"></i> Agregar como Aplicabilidad
+                                            </button>
+                                        </div>
+                                    </div>
+                                </td>
+                            `;
+                        } else {
+                            html += '<td style="padding: 12px; border: 1px solid rgba(255,255,255,0.1); text-align: center; color: #888;">-</td>';
+                        }
+                        
+                        // Columna TIMSUN
+                        if (fila.timsun) {
+                            html += `
+                                <td style="padding: 12px; border: 1px solid rgba(255,255,255,0.1);">
+                                    <div style="display: flex; align-items: center; gap: 10px;">
+                                        ${fila.timsun.foto ? `<img src="${fila.timsun.foto}" alt="${fila.timsun.codigo}" style="width: 60px; height: 60px; object-fit: cover; border-radius: 4px;">` : ''}
+                                        <div style="flex: 1;">
+                                            <strong style="color: #0ff;">${fila.timsun.codigo || '-'}</strong>
+                                            <div style="color: #aaa; font-size: 0.9rem;">${fila.timsun.modelo || fila.timsun.labrado || '-'}</div>
+                                            <div style="color: #888; font-size: 0.85rem;">${fila.timsun.tipo || '-'}</div>
+                                            ${fila.timsun.precio ? `<div style="color: #0f0; font-size: 0.9rem; margin-top: 5px;">$${parseFloat(fila.timsun.precio).toFixed(2)}</div>` : ''}
+                                            <button onclick="crearAplicabilidadDesdeComparacion('${comp.medida.replace(/'/g, "\\'")}', ${idx}, 'TIMSUN')" 
+                                                    style="margin-top: 8px; padding: 6px 12px; background: rgba(0,255,255,0.3); border: 1px solid #0ff; color: #0ff; border-radius: 4px; cursor: pointer; font-size: 0.8rem; font-weight: 600;">
+                                                <i class="fas fa-plus-circle"></i> Agregar como Aplicabilidad
+                                            </button>
+                                        </div>
+                                    </div>
+                                </td>
+                            `;
+                        } else {
+                            html += '<td style="padding: 12px; border: 1px solid rgba(255,255,255,0.1); text-align: center; color: #888;">-</td>';
+                        }
+                        
+                        // Columna Comparación
+                        if (fila.comparacion) {
+                            const niveles = {
+                                'EXACTO': { color: '#0f0', icon: 'fa-check-circle' },
+                                'MUY PARECIDO': { color: '#0ff', icon: 'fa-thumbs-up' },
+                                'PARECIDO': { color: '#ff0', icon: 'fa-equals' },
+                                'DIFERENTE': { color: '#f90', icon: 'fa-minus-circle' }
+                            };
+                            const nivel = niveles[fila.comparacion.nivel_parecido] || { color: '#888', icon: 'fa-question-circle' };
+                            
+                            html += `
+                                <td style="padding: 12px; border: 1px solid rgba(255,255,255,0.1);">
+                                    <div style="color: ${nivel.color}; font-weight: 600;">
+                                        <i class="fas ${nivel.icon}"></i> ${fila.comparacion.nivel_parecido || '-'}
+                                    </div>
+                                    ${fila.comparacion.observaciones ? `<div style="color: #aaa; font-size: 0.85rem; margin-top: 5px;">${fila.comparacion.observaciones}</div>` : ''}
+                                </td>
+                            `;
+                        } else if (fila.extreme && fila.timsun) {
+                            html += '<td style="padding: 12px; border: 1px solid rgba(255,255,255,0.1); text-align: center; color: #888;">Sin comparación</td>';
+                        } else {
+                            html += '<td style="padding: 12px; border: 1px solid rgba(255,255,255,0.1); text-align: center; color: #888;">-</td>';
+                        }
+                        
+                        // Columna Acción (botón para agregar ambas si existen)
+                        if (fila.extreme && fila.timsun) {
+                            html += `
+                                <td style="padding: 12px; border: 1px solid rgba(255,255,255,0.1); text-align: center;">
+                                    <button onclick="crearAplicabilidadAmbasDesdeComparacion('${comp.medida.replace(/'/g, "\\'")}', ${idx})" 
+                                        style="padding: 8px 15px; background: rgba(220,20,60,0.3); border: 1px solid var(--primary); color: #fff; border-radius: 6px; cursor: pointer; font-size: 0.85rem; font-weight: 600; white-space: nowrap;">
+                                        <i class="fas fa-plus-double"></i> Agregar Ambas
+                                    </button>
+                                </td>
+                            `;
+                        } else {
+                            html += '<td style="padding: 12px; border: 1px solid rgba(255,255,255,0.1); text-align: center; color: #888;">-</td>';
+                        }
+                        
+                        html += '</tr>';
+                    }
+                    
+                    html += `
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    `;
+                }
+                
+                contenido.innerHTML = html;
+            } catch (error) {
+                contenido.innerHTML = `<div style="text-align: center; padding: 40px; color: #f00;"><i class="fas fa-exclamation-circle"></i> Error al cargar comparaciones: ${error.message}</div>`;
+            }
+        }
+        
+        function cerrarModalComparacionMedida() {
+            document.getElementById('modalComparacionMedida').classList.remove('active');
+        }
+        
+        // Cerrar modal de comparación al hacer clic fuera
+        document.getElementById('modalComparacionMedida').addEventListener('click', function(e) {
+            if (e.target === this) {
+                cerrarModalComparacionMedida();
+            }
+        });
+        
+        // Función para crear aplicabilidad desde comparación (una sola llanta)
+        async function crearAplicabilidadDesdeComparacion(medida, filaIndex, origen) {
+            if (!window.comparacionActualData || !window.comparacionActualMarca || !window.comparacionActualModelo) {
+                alert('Error: No hay datos de comparación disponibles');
+                return;
+            }
+            
+            // Buscar la fila en los datos guardados
+            let llanta = null;
+            for (const comp of window.comparacionActualData.comparaciones_por_medida) {
+                if (comp.medida === medida && comp.filas[filaIndex]) {
+                    llanta = origen === 'EXTREME' ? comp.filas[filaIndex].extreme : comp.filas[filaIndex].timsun;
+                    break;
+                }
+            }
+            
+            if (!llanta) {
+                alert('Error: No se encontró la llanta seleccionada');
+                return;
+            }
+            
+            // Preparar datos para la aplicabilidad
+            const aplicabilidadData = {
+                marca_vehiculo: window.comparacionActualMarca,
+                modelo_vehiculo: window.comparacionActualModelo,
+                tipo_vehiculo: '',
+                tipo_neumatico: llanta.tipo || '',
+                marca_llanta: origen,
+                modelo_llanta: llanta.labrado || llanta.modelo || llanta.codigo || '',
+                medida: medida,
+                medida_alternativa: '',
+                rin: medida.match(/-(\d+)/) ? medida.match(/-(\d+)/)[1] : '',
+                li: '',
+                iv: '',
+                tt: llanta.tl_tt || '',
+                nh: '',
+                posicion: llanta.posicion || 'AMBAS',
+                nombre: llanta.codigo || '',
+                estado: 'PENDIENTE'
+            };
+            
+            if (!confirm(`¿Crear aplicabilidad para ${window.comparacionActualMarca} ${window.comparacionActualModelo} con llanta ${origen} ${aplicabilidadData.modelo_llanta} medida ${medida}?`)) {
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/aplicabilidad/crear', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(aplicabilidadData)
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    alert('Aplicabilidad creada correctamente');
+                    location.reload();
+                } else {
+                    alert('Error al crear aplicabilidad: ' + result.message);
+                }
+            } catch (error) {
+                alert('Error al crear aplicabilidad: ' + error.message);
+            }
+        }
+        
+        // Función para crear aplicabilidades para ambas llantas (EXTREME y TIMSUN)
+        async function crearAplicabilidadAmbasDesdeComparacion(medida, filaIndex) {
+            if (!window.comparacionActualData || !window.comparacionActualMarca || !window.comparacionActualModelo) {
+                alert('Error: No hay datos de comparación disponibles');
+                return;
+            }
+            
+            // Buscar la fila en los datos guardados
+            let fila = null;
+            for (const comp of window.comparacionActualData.comparaciones_por_medida) {
+                if (comp.medida === medida && comp.filas[filaIndex]) {
+                    fila = comp.filas[filaIndex];
+                    break;
+                }
+            }
+            
+            if (!fila || !fila.extreme || !fila.timsun) {
+                alert('Error: No se encontraron ambas llantas para crear las aplicabilidades');
+                return;
+            }
+            
+            if (!confirm(`¿Crear aplicabilidades para ${window.comparacionActualMarca} ${window.comparacionActualModelo} con ambas llantas (EXTREME y TIMSUN) medida ${medida}?`)) {
+                return;
+            }
+            
+            try {
+                // Crear aplicabilidad para EXTREME
+                const aplicabilidadExtreme = {
+                    marca_vehiculo: window.comparacionActualMarca,
+                    modelo_vehiculo: window.comparacionActualModelo,
+                    tipo_vehiculo: '',
+                    tipo_neumatico: fila.extreme.tipo || '',
+                    marca_llanta: 'EXTREME',
+                    modelo_llanta: fila.extreme.labrado || fila.extreme.codigo || '',
+                    medida: medida,
+                    medida_alternativa: '',
+                    rin: medida.match(/-(\d+)/) ? medida.match(/-(\d+)/)[1] : '',
+                    li: '',
+                    iv: '',
+                    tt: fila.extreme.tl_tt || '',
+                    nh: '',
+                    posicion: fila.extreme.posicion || 'AMBAS',
+                    nombre: fila.extreme.codigo || '',
+                    estado: 'PENDIENTE'
+                };
+                
+                // Crear aplicabilidad para TIMSUN
+                const aplicabilidadTimsun = {
+                    marca_vehiculo: window.comparacionActualMarca,
+                    modelo_vehiculo: window.comparacionActualModelo,
+                    tipo_vehiculo: '',
+                    tipo_neumatico: fila.timsun.tipo || '',
+                    marca_llanta: 'TIMSUN',
+                    modelo_llanta: fila.timsun.modelo || fila.timsun.labrado || fila.timsun.codigo || '',
+                    medida: medida,
+                    medida_alternativa: '',
+                    rin: medida.match(/-(\d+)/) ? medida.match(/-(\d+)/)[1] : '',
+                    li: '',
+                    iv: '',
+                    tt: fila.timsun.tl_tt || '',
+                    nh: '',
+                    posicion: fila.timsun.posicion || 'AMBAS',
+                    nombre: fila.timsun.codigo || '',
+                    estado: 'PENDIENTE'
+                };
+                
+                // Crear ambas aplicabilidades
+                const response1 = await fetch('/api/aplicabilidad/crear', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(aplicabilidadExtreme)
+                });
+                
+                const response2 = await fetch('/api/aplicabilidad/crear', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(aplicabilidadTimsun)
+                });
+                
+                const result1 = await response1.json();
+                const result2 = await response2.json();
+                
+                if (result1.success && result2.success) {
+                    alert('Ambas aplicabilidades creadas correctamente');
+                    sessionStorage.setItem('scrollToSection', 'aplicabilidades');
+                    location.reload();
+                } else {
+                    const errores = [];
+                    if (!result1.success) errores.push('EXTREME: ' + result1.message);
+                    if (!result2.success) errores.push('TIMSUN: ' + result2.message);
+                    alert('Error al crear aplicabilidades:\n' + errores.join('\n'));
+                }
+            } catch (error) {
+                alert('Error al crear aplicabilidades: ' + error.message);
+            }
+        }
+    </script>
+</body>
+</html>
+

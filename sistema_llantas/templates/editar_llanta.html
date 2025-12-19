@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Editar Llanta - EXTREME MAX</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #DC143C;
+            --secondary: #1a1a2e;
+            --dark: #0f0f23;
+            --success: #00C853;
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: var(--dark);
+            color: #fff;
+            min-height: 100vh;
+        }
+        
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 280px;
+            height: 100vh;
+            background: var(--secondary);
+            padding: 20px;
+            border-right: 1px solid rgba(220,20,60,0.2);
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 20px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            margin-bottom: 30px;
+        }
+        
+        .logo i { font-size: 2.5rem; color: var(--primary); }
+        .logo h1 {
+            font-size: 1.5rem;
+            background: linear-gradient(135deg, #DC143C, #FF4444);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .nav-menu { list-style: none; }
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px 20px;
+            color: #aaa;
+            text-decoration: none;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            margin-bottom: 5px;
+        }
+        .nav-link:hover, .nav-link.active {
+            background: rgba(220,20,60,0.15);
+            color: var(--primary);
+        }
+        
+        .main-content {
+            margin-left: 280px;
+            padding: 30px;
+        }
+        
+        .header {
+            margin-bottom: 30px;
+        }
+        
+        .header h2 { font-size: 1.8rem; margin-bottom: 10px; }
+        .header p { color: #888; }
+        
+        .form-container {
+            background: var(--secondary);
+            border-radius: 16px;
+            padding: 30px;
+            max-width: 900px;
+        }
+        
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+        
+        .form-group label {
+            margin-bottom: 8px;
+            color: #aaa;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+        
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            padding: 12px 15px;
+            border-radius: 8px;
+            border: 1px solid rgba(255,255,255,0.2);
+            background: rgba(255,255,255,0.1);
+            color: #fff;
+            font-family: inherit;
+            font-size: 0.95rem;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: rgba(220,20,60,0.1);
+        }
+        
+        /* Estilos para las opciones del select */
+        .form-group select option {
+            background: #2a2a3e;
+            color: #fff;
+            padding: 10px;
+        }
+        
+        .form-group select option:hover {
+            background: var(--primary);
+            color: #fff;
+        }
+        
+        .form-group select option:checked {
+            background: var(--primary);
+            color: #fff;
+        }
+        
+        /* Para navegadores que soportan ::backdrop */
+        .form-group select {
+            background-color: rgba(255,255,255,0.1);
+            color: #fff;
+        }
+        
+        /* Asegurar que el texto sea visible en todos los estados */
+        .form-group select::-webkit-select-placeholder {
+            color: #aaa;
+        }
+        
+        .form-group select::-moz-placeholder {
+            color: #aaa;
+        }
+        
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+        
+        .foto-preview {
+            width: 100%;
+            max-width: 300px;
+            height: 200px;
+            border-radius: 12px;
+            object-fit: cover;
+            border: 2px solid rgba(255,255,255,0.1);
+            margin-top: 10px;
+        }
+        
+        .btn {
+            padding: 12px 25px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: 500;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+        }
+        
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+        
+        .btn-secondary {
+            background: rgba(255,255,255,0.1);
+            color: #fff;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(220,20,60,0.3);
+        }
+        
+        .btn-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+        
+        .alert {
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: none;
+        }
+        
+        .alert.show {
+            display: block;
+        }
+        
+        .alert.success {
+            background: rgba(0,200,83,0.2);
+            border: 1px solid var(--success);
+            color: var(--success);
+        }
+        
+        .alert.error {
+            background: rgba(255,23,68,0.2);
+            border: 1px solid #FF1744;
+            color: #FF1744;
+        }
+    </style>
+</head>
+<body>
+    <nav class="sidebar">
+        <div class="logo">
+            <i class="fas fa-tire"></i>
+            <h1>EXTREME MAX</h1>
+        </div>
+        <ul class="nav-menu">
+            <li><a href="/" class="nav-link"><i class="fas fa-chart-pie"></i><span>Dashboard</span></a></li>
+            <li><a href="/catalogo/extreme" class="nav-link"><i class="fas fa-box"></i><span>Mi Catálogo</span></a></li>
+            <li><a href="/catalogo/timsun" class="nav-link"><i class="fas fa-store"></i><span>Competencia</span></a></li>
+            <li><a href="/analizador" class="nav-link"><i class="fas fa-chart-line"></i><span>Analizador</span></a></li>
+            <li><a href="/recomendaciones" class="nav-link"><i class="fas fa-lightbulb"></i><span>Recomendaciones</span></a></li>
+            <li><a href="/motos" class="nav-link"><i class="fas fa-motorcycle"></i><span>Motos</span></a></li>
+            <li><a href="/cargar" class="nav-link"><i class="fas fa-upload"></i><span>Cargar Datos</span></a></li>
+            <li><a href="/fotos" class="nav-link"><i class="fas fa-images"></i><span>Gestionar Fotos</span></a></li>
+        </ul>
+    </nav>
+    
+    <main class="main-content">
+        <div class="header">
+            <h2><i class="fas fa-edit"></i> {% if llanta.codigo and llanta.codigo != 'nuevo' %}Editar{% else %}Nueva{% endif %} Llanta</h2>
+            <p>{{ 'EXTREME MAX' if origen == 'extreme' else 'TIMSUN (Competencia)' }}</p>
+        </div>
+        
+        <div id="alertBox" class="alert"></div>
+        
+        <div class="form-container">
+            <form id="llantaForm">
+                <input type="hidden" id="origen" value="{{ origen }}">
+                
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="codigo"><i class="fas fa-barcode"></i> Código *</label>
+                        <input type="text" id="codigo" name="codigo" value="{{ llanta.codigo or '' }}" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="medida"><i class="fas fa-ruler"></i> Medida *</label>
+                        <input type="text" id="medida" name="medida" value="{{ llanta.medida or '' }}" placeholder="Ej: 100/90-19" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="tipo"><i class="fas fa-tag"></i> Tipo</label>
+                        <select id="tipo" name="tipo">
+                            <option value="">Seleccionar...</option>
+                            <option value="ASFALTO" {% if llanta.tipo == 'ASFALTO' %}selected{% endif %}>ASFALTO</option>
+                            <option value="DOBLE" {% if llanta.tipo == 'DOBLE' %}selected{% endif %}>DOBLE</option>
+                            <option value="CROSS" {% if llanta.tipo == 'CROSS' %}selected{% endif %}>CROSS</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="posicion"><i class="fas fa-arrows-alt"></i> Posición</label>
+                        <select id="posicion" name="posicion">
+                            <option value="">Seleccionar...</option>
+                            <option value="DELANTERA" {% if llanta.posicion == 'DELANTERA' %}selected{% endif %}>DELANTERA</option>
+                            <option value="TRASERA" {% if llanta.posicion == 'TRASERA' %}selected{% endif %}>TRASERA</option>
+                            <option value="AMBAS" {% if llanta.posicion == 'AMBAS' %}selected{% endif %}>AMBAS</option>
+                        </select>
+                    </div>
+                    
+                    {% if origen == 'extreme' %}
+                    <div class="form-group">
+                        <label for="labrado"><i class="fas fa-draw-polygon"></i> Labrado</label>
+                        <input type="text" id="labrado" name="labrado" value="{{ llanta.labrado or '' }}">
+                    </div>
+                    {% else %}
+                    <div class="form-group">
+                        <label for="modelo"><i class="fas fa-cog"></i> Modelo</label>
+                        <input type="text" id="modelo" name="modelo" value="{{ llanta.modelo or '' }}" placeholder="Ej: TS-123">
+                    </div>
+                    {% endif %}
+                    
+                    <div class="form-group">
+                        <label for="tl_tt"><i class="fas fa-circle"></i> TL/TT</label>
+                        <select id="tl_tt" name="tl_tt">
+                            <option value="">Seleccionar...</option>
+                            <option value="TL" {% if llanta.tl_tt == 'TL' %}selected{% endif %}>TL</option>
+                            <option value="TT" {% if llanta.tl_tt == 'TT' %}selected{% endif %}>TT</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="carga_velocidad"><i class="fas fa-weight"></i> Carga/Velocidad</label>
+                        <input type="text" id="carga_velocidad" name="carga_velocidad" value="{{ llanta.carga_velocidad or '' }}" placeholder="Ej: 51P">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="lonas"><i class="fas fa-layer-group"></i> Lonas</label>
+                        <input type="text" id="lonas" name="lonas" value="{{ llanta.lonas or '' }}">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="subsegmento"><i class="fas fa-tags"></i> Subsegmento</label>
+                        <select id="subsegmento" name="subsegmento">
+                            <option value="">Seleccionar...</option>
+                            {% for sub in subsegmentos %}
+                            <option value="{{ sub }}" {% if llanta.subsegmento == sub %}selected{% endif %}>{{ sub }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="precio"><i class="fas fa-dollar-sign"></i> Precio</label>
+                        <input type="number" id="precio" name="precio" value="{{ llanta.precio or '' }}" step="0.01" min="0">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="stock"><i class="fas fa-boxes"></i> Stock</label>
+                        {% if origen == 'timsun' %}
+                        {# Para TIMSUN, usar stock_disponible porque es lo que se muestra en el catálogo #}
+                        <input type="number" id="stock" name="stock" value="{% if llanta.stock_disponible is not none %}{{ llanta.stock_disponible }}{% elif llanta.stock is not none %}{{ llanta.stock }}{% else %}0{% endif %}" min="0" data-original-value="{% if llanta.stock_disponible is not none %}{{ llanta.stock_disponible }}{% elif llanta.stock is not none %}{{ llanta.stock }}{% else %}0{% endif %}">
+                        {% else %}
+                        <input type="number" id="stock" name="stock" value="{% if llanta.stock is not none %}{{ llanta.stock }}{% else %}0{% endif %}" min="0" data-original-value="{% if llanta.stock is not none %}{{ llanta.stock }}{% else %}0{% endif %}">
+                        {% endif %}
+                    </div>
+                    
+                    {% if origen == 'extreme' %}
+                    <div class="form-group">
+                        <label for="ventas"><i class="fas fa-chart-line"></i> Ventas</label>
+                        <input type="number" id="ventas" name="ventas" value="{{ llanta.ventas or '' }}" min="0">
+                    </div>
+                    {% endif %}
+                    
+                    <div class="form-group full-width">
+                        <label for="foto"><i class="fas fa-image"></i> Foto (URL)</label>
+                        <input type="text" id="foto" name="foto" value="{{ llanta.foto or '' }}" placeholder="/static/img/LL50001.jpg">
+                        {% if llanta.foto %}
+                        <img src="{{ llanta.foto }}" alt="Preview" class="foto-preview" id="fotoPreview">
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <div class="btn-group">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Guardar Cambios
+                    </button>
+                    <a href="/catalogo/{{ origen }}" class="btn btn-secondary">
+                        <i class="fas fa-times"></i> Cancelar
+                    </a>
+                </div>
+            </form>
+        </div>
+    </main>
+    
+    <script>
+        const form = document.getElementById('llantaForm');
+        const alertBox = document.getElementById('alertBox');
+        const fotoInput = document.getElementById('foto');
+        
+        // Preview de foto
+        fotoInput.addEventListener('input', function() {
+            const preview = document.getElementById('fotoPreview');
+            if (this.value && preview) {
+                preview.src = this.value;
+                preview.style.display = 'block';
+            }
+        });
+        
+        form.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(form);
+            const stockInput = document.getElementById('stock');
+            
+            // Obtener el valor del input stock
+            let stockValue = stockInput.value;
+            const originalValue = stockInput.getAttribute('data-original-value') || '';
+            
+            // DEBUG: Log detallado
+            console.log('=== DEBUG STOCK FRONTEND ===');
+            console.log('Input value (raw):', stockInput.value);
+            console.log('Input value type:', typeof stockInput.value);
+            console.log('Original value (data-attr):', originalValue);
+            console.log('Input trimmed:', stockValue ? stockValue.trim() : 'EMPTY');
+            
+            // Si el campo está vacío o es null/undefined, usar el valor original
+            if (!stockValue || stockValue === '' || stockValue === null || stockValue === undefined) {
+                stockValue = originalValue;
+                console.log('Campo vacío, usando valor original:', stockValue);
+            } else {
+                // Si tiene valor, limpiarlo (trim) pero mantenerlo
+                stockValue = stockValue.trim();
+                console.log('Campo tiene valor:', stockValue);
+            }
+            
+            // Si después de todo sigue vacío, poner el original
+            if (!stockValue || stockValue === '') {
+                stockValue = originalValue || '0';
+                console.log('Valor final después de validación:', stockValue);
+            }
+            
+            const data = {
+                origen: document.getElementById('origen').value,
+                codigo: formData.get('codigo'),
+                medida: formData.get('medida'),
+                tipo: formData.get('tipo'),
+                posicion: formData.get('posicion'),
+                carga_velocidad: formData.get('carga_velocidad'),
+                tl_tt: formData.get('tl_tt'),
+                lonas: formData.get('lonas'),
+                subsegmento: formData.get('subsegmento'),
+                precio: formData.get('precio'),
+                stock: stockValue
+            };
+            
+            console.log('=== DATA FINAL ENVIADA ===');
+            console.log('Stock en data:', data.stock);
+            console.log('Stock tipo:', typeof data.stock);
+            console.log('JSON completo:', JSON.stringify(data));
+            
+            // Agregar campos específicos según origen
+            if (data.origen === 'extreme') {
+                data.labrado = formData.get('labrado');
+                data.ventas = formData.get('ventas');
+            } else {
+                data.modelo = formData.get('modelo');
+            }
+            
+            // Agregar foto
+            data.foto = formData.get('foto');
+            
+            const isNew = '{{ llanta.codigo }}' === 'nuevo' || !'{{ llanta.codigo }}';
+            const url = isNew ? '/api/crear-llanta' : '/api/actualizar-llanta';
+            
+            try {
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showAlert(result.message, 'success');
+                    setTimeout(() => {
+                        window.location.href = `/catalogo/${data.origen}`;
+                    }, 1500);
+                } else {
+                    showAlert(result.message || 'Error al guardar', 'error');
+                }
+            } catch (error) {
+                showAlert('Error de conexión: ' + error, 'error');
+            }
+        });
+        
+        function showAlert(message, type) {
+            alertBox.textContent = message;
+            alertBox.className = `alert ${type} show`;
+            setTimeout(() => {
+                alertBox.classList.remove('show');
+            }, 5000);
+        }
+    </script>
+</body>
+</html>
+

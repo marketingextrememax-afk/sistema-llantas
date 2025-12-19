@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cargar Datos - EXTREME MAX</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #DC143C;
+            --secondary: #1a1a2e;
+            --dark: #0f0f23;
+            --success: #00C853;
+            --warning: #FFB300;
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: var(--dark);
+            color: #fff;
+            min-height: 100vh;
+        }
+        
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 280px;
+            height: 100vh;
+            background: var(--secondary);
+            padding: 20px;
+            border-right: 1px solid rgba(255,77,0,0.2);
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 20px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            margin-bottom: 30px;
+        }
+        
+        .logo i { font-size: 2.5rem; color: var(--primary); }
+        .logo h1 {
+            font-size: 1.5rem;
+            background: linear-gradient(135deg, #DC143C, #FF4444);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .nav-menu { list-style: none; }
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px 20px;
+            color: #aaa;
+            text-decoration: none;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            margin-bottom: 5px;
+        }
+        .nav-link:hover, .nav-link.active {
+            background: rgba(255,77,0,0.15);
+            color: var(--primary);
+        }
+        
+        .main-content {
+            margin-left: 280px;
+            padding: 30px;
+        }
+        
+        .header {
+            margin-bottom: 30px;
+        }
+        
+        .header h2 { font-size: 1.8rem; margin-bottom: 10px; }
+        .header p { color: #888; }
+        
+        .upload-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+        
+        .upload-card {
+            background: var(--secondary);
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            border: 2px dashed rgba(255,255,255,0.1);
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        
+        .upload-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-5px);
+        }
+        
+        .upload-card.dragover {
+            border-color: var(--success);
+            background: rgba(0,200,83,0.1);
+        }
+        
+        .upload-card i {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            display: block;
+        }
+        
+        .upload-card.extreme i { color: var(--primary); }
+        .upload-card.timsun i { color: #00BFFF; }
+        .upload-card.motos i { color: var(--success); }
+        
+        .upload-card h3 {
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+        }
+        
+        .upload-card p {
+            color: #888;
+            font-size: 0.85rem;
+            margin-bottom: 20px;
+        }
+        
+        .upload-card input[type="file"] {
+            display: none;
+        }
+        
+        .btn-upload {
+            padding: 12px 30px;
+            border-radius: 10px;
+            border: none;
+            background: linear-gradient(135deg, #DC143C, #FF4444);
+            color: white;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+        
+        .btn-upload:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 20px rgba(255,77,0,0.4);
+        }
+        
+        .status-card {
+            background: var(--secondary);
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+        
+        .status-card h3 {
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .status-card h3 i { color: var(--primary); }
+        
+        .status-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        
+        .status-item:last-child { border: none; }
+        
+        .status-item .label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .status-item .value {
+            font-weight: 600;
+            color: var(--success);
+        }
+        
+        .alert {
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: none;
+        }
+        
+        .alert.success {
+            background: rgba(0,200,83,0.2);
+            border: 1px solid var(--success);
+            color: var(--success);
+            display: block;
+        }
+        
+        .alert.error {
+            background: rgba(255,23,68,0.2);
+            border: 1px solid #FF1744;
+            color: #FF1744;
+            display: block;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .loading.show { display: block; }
+        
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid rgba(255,77,0,0.2);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .file-selected {
+            background: rgba(0,200,83,0.1);
+            border-color: var(--success) !important;
+        }
+        
+        .file-selected i {
+            color: var(--success) !important;
+        }
+        
+        /* Estilos para todos los selects - mejor contraste */
+        select {
+            background-color: rgba(255,255,255,0.1) !important;
+            color: #fff !important;
+            border: 1px solid rgba(255,255,255,0.2) !important;
+        }
+        
+        select option {
+            background: #2a2a3e !important;
+            color: #fff !important;
+            padding: 10px;
+        }
+        
+        select option:hover {
+            background: var(--primary) !important;
+            color: #fff !important;
+        }
+        
+        select option:checked {
+            background: var(--primary) !important;
+            color: #fff !important;
+        }
+    </style>
+</head>
+<body>
+    <nav class="sidebar">
+        <div class="logo">
+            <i class="fas fa-tire"></i>
+            <h1>EXTREME MAX</h1>
+        </div>
+        <ul class="nav-menu">
+            <li><a href="/" class="nav-link"><i class="fas fa-chart-pie"></i><span>Dashboard</span></a></li>
+            <li><a href="/catalogo/extreme" class="nav-link"><i class="fas fa-box"></i><span>Mi Catálogo</span></a></li>
+            <li><a href="/catalogo/timsun" class="nav-link"><i class="fas fa-store"></i><span>Competencia</span></a></li>
+            <li><a href="/analizador" class="nav-link"><i class="fas fa-chart-line"></i><span>Analizador</span></a></li>
+            <li><a href="/recomendaciones" class="nav-link"><i class="fas fa-lightbulb"></i><span>Recomendaciones</span></a></li>
+            <li><a href="/motos" class="nav-link"><i class="fas fa-motorcycle"></i><span>Motos</span></a></li>
+            <li><a href="/cargar" class="nav-link active"><i class="fas fa-upload"></i><span>Cargar Datos</span></a></li>
+            <li><a href="/fotos" class="nav-link"><i class="fas fa-images"></i><span>Gestionar Fotos</span></a></li>
+        </ul>
+    </nav>
+    
+    <main class="main-content">
+        <div class="header">
+            <h2><i class="fas fa-upload"></i> Cargar Datos desde Excel</h2>
+            <p>Sube tus archivos Excel para actualizar el sistema</p>
+        </div>
+        
+        <div id="alertBox" class="alert"></div>
+        
+        <div id="loading" class="loading">
+            <div class="spinner"></div>
+            <p>Procesando archivo...</p>
+        </div>
+        
+        <form id="uploadForm" enctype="multipart/form-data">
+            <div class="upload-grid">
+                <!-- EXTREME -->
+                <div class="upload-card extreme" onclick="document.getElementById('fileExtreme').click()">
+                    <i class="fas fa-box"></i>
+                    <h3>LLANTAS EXTREME</h3>
+                    <p>Tu catálogo de llantas</p>
+                    <input type="file" id="fileExtreme" name="file" accept=".xlsx,.xls" data-tipo="extreme">
+                    <span id="nameExtreme" style="color: var(--success); margin-bottom: 10px; display: block;"></span>
+                    <div style="display: flex; gap: 10px; flex-direction: column;">
+                        <button type="button" class="btn-upload" onclick="event.stopPropagation(); uploadFile('extreme')">
+                            <i class="fas fa-cloud-upload-alt"></i> Subir Excel
+                        </button>
+                        <a href="/descargar-catalogo-extreme" 
+                           style="padding: 12px 20px; background: linear-gradient(135deg, #00C853, #00E676); color: white; text-decoration: none; border-radius: 10px; font-weight: 500; display: flex; align-items: center; justify-content: center; gap: 8px; transition: all 0.3s; box-shadow: 0 4px 15px rgba(0,200,83,0.3);"
+                           onclick="event.stopPropagation();">
+                            <i class="fas fa-file-excel"></i> Descargar Excel
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- TIMSUN -->
+                <div class="upload-card timsun" onclick="document.getElementById('fileTimsun').click()">
+                    <i class="fas fa-store"></i>
+                    <h3>LLANTAS TIMSUN</h3>
+                    <p>Catálogo de la competencia</p>
+                    <input type="file" id="fileTimsun" name="file" accept=".xlsx,.xls" data-tipo="timsun">
+                    <span id="nameTimsun" style="color: #00BFFF; margin-bottom: 10px; display: block;"></span>
+                    <div style="display: flex; gap: 10px; flex-direction: column;">
+                        <button type="button" class="btn-upload" onclick="event.stopPropagation(); uploadFile('timsun')">
+                            <i class="fas fa-cloud-upload-alt"></i> Subir Excel
+                        </button>
+                        <button type="button" class="btn-upload" onclick="event.stopPropagation(); limpiarTimsun()" style="background: linear-gradient(135deg, #FF1744, #FF5252);">
+                            <i class="fas fa-trash-alt"></i> Limpiar Datos TIMSUN
+                        </button>
+                        <button type="button" class="btn-upload" onclick="event.stopPropagation(); restaurarTimsun()" style="background: linear-gradient(135deg, #00BFFF, #0099CC);">
+                            <i class="fas fa-undo"></i> Restaurar desde Backup
+                        </button>
+                        <button type="button" class="btn-upload" onclick="event.stopPropagation(); restaurarFotosDescargas()" style="background: linear-gradient(135deg, #9C27B0, #7B1FA2);">
+                            <i class="fas fa-folder-open"></i> Restaurar Fotos desde Descargas
+                        </button>
+                        <a href="/descargar-catalogo-timsun" 
+                           style="padding: 12px 20px; background: linear-gradient(135deg, #00C853, #00E676); color: white; text-decoration: none; border-radius: 10px; font-weight: 500; display: flex; align-items: center; justify-content: center; gap: 8px; transition: all 0.3s; box-shadow: 0 4px 15px rgba(0,200,83,0.3);"
+                           onclick="event.stopPropagation();">
+                            <i class="fas fa-file-excel"></i> Descargar Excel
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- MOTOS -->
+                <div class="upload-card motos" onclick="document.getElementById('fileMotos').click()">
+                    <i class="fas fa-motorcycle"></i>
+                    <h3>MATRICULACIÓN</h3>
+                    <p>Motos matriculadas</p>
+                    <input type="file" id="fileMotos" name="file" accept=".xlsx,.xls" data-tipo="motos">
+                    <span id="nameMotos" style="color: var(--success); margin-bottom: 10px; display: block;"></span>
+                    <button type="button" class="btn-upload" onclick="event.stopPropagation(); uploadFile('motos')">
+                        <i class="fas fa-cloud-upload-alt"></i> Subir Excel
+                    </button>
+                </div>
+            </div>
+        </form>
+        
+        <!-- Estado actual -->
+        <div class="status-card">
+            <h3><i class="fas fa-database"></i> Estado Actual de la Base de Datos</h3>
+            <div class="status-item">
+                <div class="label">
+                    <i class="fas fa-box" style="color: var(--primary);"></i>
+                    <span>Llantas EXTREME</span>
+                </div>
+                <div class="value">{{ stats.extreme }} registros</div>
+            </div>
+            <div class="status-item">
+                <div class="label">
+                    <i class="fas fa-store" style="color: #00BFFF;"></i>
+                    <span>Llantas TIMSUN</span>
+                </div>
+                <div class="value">{{ stats.timsun }} registros</div>
+            </div>
+            <div class="status-item">
+                <div class="label">
+                    <i class="fas fa-motorcycle" style="color: var(--success);"></i>
+                    <span>Motos Matriculadas</span>
+                </div>
+                <div class="value">{{ stats.motos }} registros</div>
+            </div>
+        </div>
+    </main>
+    
+    <script>
+        // Mostrar nombre del archivo seleccionado
+        ['Extreme', 'Timsun', 'Motos'].forEach(tipo => {
+            document.getElementById('file' + tipo).addEventListener('change', function() {
+                const nameSpan = document.getElementById('name' + tipo);
+                const card = this.closest('.upload-card');
+                if (this.files.length > 0) {
+                    nameSpan.textContent = '📄 ' + this.files[0].name;
+                    card.classList.add('file-selected');
+                } else {
+                    nameSpan.textContent = '';
+                    card.classList.remove('file-selected');
+                }
+            });
+        });
+        
+        async function restaurarFotosDescargas() {
+            if (!confirm('¿Buscar y restaurar las fotos de TIMSUN desde la carpeta de Descargas? Esto copiará las fotos encontradas a la carpeta del sistema.')) {
+                return;
+            }
+            
+            const loading = document.getElementById('loading');
+            const alertBox = document.getElementById('alertBox');
+            
+            loading.classList.add('show');
+            alertBox.className = 'alert';
+            alertBox.textContent = '';
+            
+            try {
+                const response = await fetch('/api/timsun/restaurar-fotos-descargas', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                const result = await response.json();
+                
+                loading.classList.remove('show');
+                
+                if (result.success) {
+                    alertBox.className = 'alert success';
+                    alertBox.textContent = result.message;
+                    // Recargar página
+                    setTimeout(() => {
+                        location.reload();
+                    }, 2000);
+                } else {
+                    alertBox.className = 'alert error';
+                    alertBox.textContent = 'Error: ' + (result.error || 'Error desconocido');
+                }
+            } catch (error) {
+                loading.classList.remove('show');
+                alertBox.className = 'alert error';
+                alertBox.textContent = 'Error al restaurar fotos: ' + error.message;
+            }
+        }
+        
+        async function restaurarTimsun() {
+            if (!confirm('¿Restaurar los datos de TIMSUN desde el backup? Esto reemplazará los datos actuales con las fotos y datos anteriores.')) {
+                return;
+            }
+            
+            const loading = document.getElementById('loading');
+            const alertBox = document.getElementById('alertBox');
+            
+            loading.classList.add('show');
+            alertBox.className = 'alert';
+            alertBox.textContent = '';
+            
+            try {
+                const response = await fetch('/api/timsun/restaurar', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                const result = await response.json();
+                
+                loading.classList.remove('show');
+                
+                if (result.success) {
+                    alertBox.className = 'alert success';
+                    alertBox.textContent = result.message;
+                    // Recargar página
+                    setTimeout(() => {
+                        location.reload();
+                    }, 2000);
+                } else {
+                    alertBox.className = 'alert error';
+                    alertBox.textContent = 'Error: ' + (result.error || 'Error desconocido');
+                }
+            } catch (error) {
+                loading.classList.remove('show');
+                alertBox.className = 'alert error';
+                alertBox.textContent = 'Error al restaurar datos: ' + error.message;
+            }
+        }
+        
+        async function limpiarTimsun() {
+            if (!confirm('¿Estás seguro de que quieres eliminar TODOS los datos de TIMSUN? Esta acción no se puede deshacer.')) {
+                return;
+            }
+            
+            if (!confirm('Esta acción eliminará todos los registros de TIMSUN y las comparaciones relacionadas. ¿Continuar?')) {
+                return;
+            }
+            
+            const loading = document.getElementById('loading');
+            const alertBox = document.getElementById('alertBox');
+            
+            loading.classList.add('show');
+            alertBox.className = 'alert';
+            alertBox.textContent = '';
+            
+            try {
+                const response = await fetch('/api/timsun/limpiar', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                const result = await response.json();
+                
+                loading.classList.remove('show');
+                
+                if (result.success) {
+                    alertBox.className = 'alert success';
+                    alertBox.textContent = result.message;
+                    // Recargar estadísticas
+                    setTimeout(() => {
+                        location.reload();
+                    }, 2000);
+                } else {
+                    alertBox.className = 'alert error';
+                    alertBox.textContent = 'Error: ' + (result.error || 'Error desconocido');
+                }
+            } catch (error) {
+                loading.classList.remove('show');
+                alertBox.className = 'alert error';
+                alertBox.textContent = 'Error al limpiar datos: ' + error.message;
+            }
+        }
+        
+        function uploadFile(tipo) {
+            const fileInput = document.getElementById('file' + tipo.charAt(0).toUpperCase() + tipo.slice(1));
+            
+            if (!fileInput.files.length) {
+                showAlert('Por favor selecciona un archivo Excel primero', 'error');
+                return;
+            }
+            
+            const formData = new FormData();
+            formData.append('file', fileInput.files[0]);
+            formData.append('tipo', tipo);
+            
+            document.getElementById('loading').classList.add('show');
+            document.getElementById('alertBox').className = 'alert';
+            
+            fetch('/api/upload', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('loading').classList.remove('show');
+                if (data.success) {
+                    showAlert(data.message, 'success');
+                    // Recargar página para actualizar estadísticas
+                    setTimeout(() => location.reload(), 2000);
+                } else {
+                    showAlert(data.message || 'Error al procesar archivo', 'error');
+                }
+            })
+            .catch(error => {
+                document.getElementById('loading').classList.remove('show');
+                showAlert('Error de conexión: ' + error, 'error');
+            });
+        }
+        
+        function showAlert(message, type) {
+            const alertBox = document.getElementById('alertBox');
+            alertBox.textContent = message;
+            alertBox.className = 'alert ' + type;
+        }
+        
+        // Drag and drop
+        document.querySelectorAll('.upload-card').forEach(card => {
+            card.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                card.classList.add('dragover');
+            });
+            
+            card.addEventListener('dragleave', () => {
+                card.classList.remove('dragover');
+            });
+            
+            card.addEventListener('drop', (e) => {
+                e.preventDefault();
+                card.classList.remove('dragover');
+                const input = card.querySelector('input[type="file"]');
+                input.files = e.dataTransfer.files;
+                input.dispatchEvent(new Event('change'));
+            });
+        });
+    </script>
+</body>
+</html>
+
